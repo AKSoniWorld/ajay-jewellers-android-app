@@ -35,6 +35,51 @@
 
     </RadioGroup>
 
+    <HorizontalScrollView
+        android:id="@+id/whom_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <RadioGroup
+            android:id="@+id/whom_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="8dp">
+
+            <RadioButton
+                android:id="@+id/whom_all"
+                style="@style/ChoiceButton"
+                android:text="@string/whom_all" />
+
+            <RadioButton
+                android:id="@+id/whom_ladies"
+                style="@style/ChoiceButton"
+                android:text="@string/whom_ladies" />
+
+            <RadioButton
+                android:id="@+id/whom_gents"
+                style="@style/ChoiceButton"
+                android:text="@string/whom_gents" />
+
+            <RadioButton
+                android:id="@+id/whom_bachha"
+                style="@style/ChoiceButton"
+                android:text="@string/whom_bachha" />
+
+            <RadioButton
+                android:id="@+id/whom_others"
+                style="@style/ChoiceButton"
+                android:text="@string/whom_others" />
+
+        </RadioGroup>
+
+    </HorizontalScrollView>
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe_refresh_layout"
         android:layout_width="match_parent"

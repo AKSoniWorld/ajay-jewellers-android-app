@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,11 +26,13 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.textfield.TextInputLayout;
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.adapter.ImagesAdapter;
+import com.kriyaniti.Expense.erp.Catalogue;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.erp.ErpException;
 import com.kriyaniti.Expense.erp.Huids;
 import com.kriyaniti.Expense.erp.ItemPhotos;
 import com.kriyaniti.Expense.erp.Json;
+import com.kriyaniti.Expense.erp.Making;
 import com.kriyaniti.Expense.erp.Money;
 import com.kriyaniti.Expense.fragment.FragmentCategory;
 import com.kriyaniti.Expense.model.Category;
@@ -48,7 +51,7 @@ import java.util.UUID;
 public class QuickAddItemHelper {
 
     private static final int MAX_PHOTOS = 8;                          // the ERP's limit per item
-    private static final String[] METALS = {"GOLD", "SILVER", "DIAMOND"}, MAKING = {"PER_GRAM", "FLAT", "PERCENT"};
+    private static final String[] METALS = Catalogue.METALS, MAKING = {"PER_GRAM", "FLAT", "PERCENT"};
     private static final int[] KARATS = {22, 18, 24};
 
     private final Fragment fragment;
@@ -56,24 +59,25 @@ public class QuickAddItemHelper {
     private final Erp erp;
 
     private Dialog dialog;
-    private Spinner categoryView, subCategoryView, metalView, karatView, makingTypeView;
+    private Spinner categoryView, subCategoryView, karatView, makingTypeView;
+    private ChoiceRow metalView, groupView;
     private EditText nameView, purityView, grossView, netView, makingView, stoneView, qtyView, descriptionView, shortNameView, hsnView, huidNumbersView;
-    private CheckBox huidView;
+    private CheckBox huidView, makingBox;
     private VendorSpinner vendor;
-    private TextView errorView, stockNote;
+    private TextView errorView, stockNote, topNote, makingNote;
     private ImageView mainPhoto;
     private ImagesAdapter photosAdapter;
-    private Button saveButton, closeButton;
+    private Button saveButton, nextButton, closeButton;
     private View progress;
 
     private Item existing;
     private String categoryId, subCategoryId, suggestedName = "";
-    private final ItemPhotos photos = new ItemPhotos();
+    private ItemPhotos photos = new ItemPhotos();
     private final PhotoPicker picker;
-    private boolean busy;
+    private boolean busy, allCategories, anySaved;                    // allCategories: also those that are not offered for this metal and group
 
     // How far a save got, so that pressing Save again continues instead of adding the item twice.
-    private final String requestId = UUID.randomUUID().toString();    // one per form: the ERP adds the item only once for it
+    private String requestId = UUID.randomUUID().toString();    // one per item: the ERP adds the item only once for it
     private volatile JSONObject sent, sentDetails;                    // the new item as it went out first (a repeat must be the same), and its details alone
     private volatile JSONObject sentPieces;                           // the same for pieces that are added to an item
     private volatile String savedId;
@@ -90,31 +94,109 @@ public class QuickAddItemHelper {
         });
     }
 
-    /** categoryId and subCategoryId may be null: then they are chosen in the form. */
-    public void showAdd(@Nullable String categoryId, @Nullable String subCategoryId, String metal) {
+    /** From a category: its metal, group and design are given (group null: all). With nothing given, all comes from the item that was added last. */
+    public void showAdd(@Nullable String categoryId, @Nullable String subCategoryId, @Nullable String metal, @Nullable String group) {
+        open("New item");
+        ArrayList<Item> recent = erp.db.recentKinds(5);
+        showRecent(recent);
+        if (categoryId == null) {
+            if (recent.isEmpty()) place("GOLD", null, null, null);
+            else fillFrom(recent.get(0));
+            return;
+        }
+        Item like = null, sameMetal = null;                           // the latest item of this category, or else of this metal
+        for (Item i : recent) {
+            if (!i.metal.equals(metal)) continue;
+            if (sameMetal == null) sameMetal = i;
+            if (like == null && categoryId.equals(i.category_erp_id) && (group == null || group.equals(i.group)) && (subCategoryId == null || subCategoryId.equals(i.sub_category_erp_id))) like = i;
+        }
+        place(metal, group != null ? group : like != null ? like.group : onlyGroup(categoryId, metal), categoryId, subCategoryId != null || like == null ? subCategoryId : like.sub_category_erp_id);
+        if (like != null) fillDetails(like, true);
+        else if (sameMetal != null) fillDetails(sameMetal, false);
+    }
+
+    private String onlyGroup(String categoryId, String metal) {
+        for (Category c : erp.db.getCategories(null)) {
+            List<String> groups = c.erp_id.equals(categoryId) ? Catalogue.groupsOf(c.places, metal) : new ArrayList<String>();
+            if (groups.size() == 1) return groups.get(0);
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ filling in from the last items
+
+    /** Metal, group, category and design, and the name that goes with them. */
+    private void place(String metal, @Nullable String group, @Nullable String categoryId, @Nullable String subCategoryId) {
         this.categoryId = categoryId;
         this.subCategoryId = subCategoryId;
-        open("New item");
-        metalView.setSelection(indexOf(METALS, metal));
-        purityView.setText("92.5");
-        makingTypeView.setSelection(0);
+        allCategories = false;
+        metalView.set(metal);
+        groupView.set(group);
+        showMetal();
+        fillCategories();
+        fillSubCategories();
+        suggestName();
+    }
+
+    /** Never filled in: photos, weights, HUIDs, stones, pieces and description. */
+    private void fillFrom(Item i) {
+        place(i.metal, i.group, i.category_erp_id, i.sub_category_erp_id);
+        fillDetails(i, true);
+    }
+
+    private void fillDetails(Item i, boolean making) {
+        for (int k = 0; k < KARATS.length; k++) if (i.karat != null && i.karat == KARATS[k]) karatView.setSelection(k);
+        if (!"GOLD".equals(i.metal)) purityView.setText(BigDecimal.valueOf(i.purity_pct).stripTrailingZeros().toPlainString());
+        vendor.choose(i.vendor_erp_id);
+        if (making) {
+            boolean own = i.custom_making && i.making_value > 0;      // an older item without any charge: rather the standard one
+            makingBox.setChecked(own);
+            makingTypeView.setSelection(own ? indexOf(MAKING, i.making_type) : 0);
+            makingView.setText(own ? Money.input(i.making_value) : "");
+        }
+        showMaking();
+        note("Filled in from the item that was added last. Please check it.");
+    }
+
+    /** The latest kinds of items as buttons: one tap fills in all of it. */
+    private void showRecent(List<Item> recent) {
+        LinearLayout row = dialog.findViewById(R.id.quick_recent);
+        row.removeAllViews();
+        for (final Item i : recent) {
+            Button b = new Button(fragment.requireContext());
+            b.setAllCaps(false);
+            b.setText(Catalogue.nameFor(i.group, i.category, i.sub_category) + " · " + i.metalName() + " " + i.purityName());
+            b.setOnClickListener(v -> {
+                if (!busy) fillFrom(i);
+            });
+            row.addView(b);
+        }
+        dialog.findViewById(R.id.quick_recent_row).setVisibility(recent.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void note(@Nullable String text) {
+        topNote.setText(text == null ? "" : text);
+        topNote.setVisibility(text == null ? View.GONE : View.VISIBLE);
     }
 
     public void showEdit(Item item) {
         existing = item;
         savedId = item.erp_id;
-        categoryId = item.category_erp_id;
-        subCategoryId = item.sub_category_erp_id;
         photos.start(item.images);
         open("Edit " + item.sku);
+        place(item.metal, item.group, item.category_erp_id, item.sub_category_erp_id);
         nameView.setText(item.name);
-        metalView.setSelection(indexOf(METALS, item.metal));
         for (int i = 0; i < KARATS.length; i++) if (item.karat != null && item.karat == KARATS[i]) karatView.setSelection(i);
         purityView.setText(BigDecimal.valueOf(item.purity_pct).stripTrailingZeros().toPlainString());
         grossView.setText(BigDecimal.valueOf(item.gross_mg, 3).stripTrailingZeros().toPlainString());
         netView.setText(BigDecimal.valueOf(item.net_mg, 3).stripTrailingZeros().toPlainString());
-        makingTypeView.setSelection(indexOf(MAKING, item.making_type));
-        makingView.setText(Money.input(item.making_value));           // percent is kept as hundredths too, so the same conversion fits
+        makingBox.setChecked(item.custom_making);
+        if (item.custom_making) {
+            makingTypeView.setSelection(indexOf(MAKING, item.making_type));
+            makingView.setText(Money.input(item.making_value));       // percent is kept as hundredths too, so the same conversion fits
+        }
+        showMaking();
+        showMore(true);
         stoneView.setText(item.stone_paise > 0 ? Money.input(item.stone_paise) : "");
         descriptionView.setText(item.description);
         shortNameView.setText(item.short_name);
@@ -152,8 +234,11 @@ public class QuickAddItemHelper {
         ((TextView) dialog.findViewById(R.id.quick_title)).setText(title);
         categoryView = dialog.findViewById(R.id.quick_category);
         subCategoryView = dialog.findViewById(R.id.quick_sub_category);
-        metalView = dialog.findViewById(R.id.quick_metal);
         karatView = dialog.findViewById(R.id.quick_karat);
+        makingBox = dialog.findViewById(R.id.quick_custom_making);
+        makingNote = dialog.findViewById(R.id.quick_making_note);
+        topNote = dialog.findViewById(R.id.quick_note);
+        nextButton = dialog.findViewById(R.id.quick_save_next);
         makingTypeView = dialog.findViewById(R.id.quick_making_type);
         nameView = dialog.findViewById(R.id.quick_item_name);
         purityView = dialog.findViewById(R.id.quick_purity);
@@ -174,20 +259,19 @@ public class QuickAddItemHelper {
         closeButton = dialog.findViewById(R.id.quick_close);
         progress = dialog.findViewById(R.id.quick_circular_loader);
 
-        fill(metalView, ctx.getString(R.string.metal_gold), ctx.getString(R.string.metal_silver), ctx.getString(R.string.metal_diamond));
         fill(karatView, "22K", "18K", "24K");
         fill(makingTypeView, "₹ per gram", "₹ per piece", "% of metal value");
-        onPick(metalView, position -> {
-            boolean gold = position == 0;
-            karatView.setVisibility(gold ? View.VISIBLE : View.GONE);
-            dialog.findViewById(R.id.quick_karat_label).setVisibility(gold ? View.VISIBLE : View.GONE);
-            dialog.findViewById(R.id.quick_purity_layout).setVisibility(gold ? View.GONE : View.VISIBLE);
-            showHuidNumbers();
-        });
+        metalView = new ChoiceRow(dialog.findViewById(R.id.quick_metal), METALS, metal -> placeChanged());
+        groupView = new ChoiceRow(dialog.findViewById(R.id.quick_group), Catalogue.GROUPS, group -> placeChanged());
+        makingBox.setOnCheckedChangeListener((box, on) -> showMaking());
+        dialog.findViewById(R.id.quick_more_button).setOnClickListener(v -> showMore(dialog.findViewById(R.id.quick_more).getVisibility() != View.VISIBLE));
+        showMore(false);
+        note(null);
+        purityView.setText("92.5");
+        makingTypeView.setSelection(0);
+        nextButton.setVisibility(existing == null ? View.VISIBLE : View.GONE);
+        nextButton.setOnClickListener(v -> save(true));
         huidView.setOnCheckedChangeListener((box, on) -> showHuidNumbers());
-        showHuidNumbers();
-        fillCategories();
-        fillSubCategories();
         vendor = new VendorSpinner(fragment, dialog.findViewById(R.id.quick_vendor), existing == null ? null : existing.vendor_erp_id);
 
         RecyclerView strip = dialog.findViewById(R.id.quick_rv_images);
@@ -199,15 +283,54 @@ public class QuickAddItemHelper {
         dialog.findViewById(R.id.quick_btn_add_image).setOnClickListener(v -> askPhotoSource());
 
         closeButton.setOnClickListener(v -> dialog.dismiss());
-        saveButton.setOnClickListener(v -> save());
+        saveButton.setOnClickListener(v -> save(false));
         dialog.setOnDismissListener(d -> {
-            if (detailsSaved) onSaved.run();                          // also when it was closed half-way: this much is in the ERP
+            if (anySaved || detailsSaved) onSaved.run();                          // also when it was closed half-way: this much is in the ERP
         });
         dialog.show();
         DialogUtils.applyFullScreen(dialog);
     }
 
-    private boolean hasHuids() { return huidView.isChecked() && metalView.getSelectedItemPosition() != 2; }     // not for diamonds
+    private boolean hasHuids() { return huidView.isChecked() && !"DIAMOND".equals(metalView.value()); }     // not for diamonds
+
+    /** Another metal or group was tapped: the category stays when it is offered there too, or when nobody has ticked yet where it is offered. */
+    private void placeChanged() {
+        if (existing == null && categoryId != null) {
+            boolean offered = false;
+            for (Category c : erp.db.getCategories(null)) offered |= c.erp_id.equals(categoryId) && (c.places.isEmpty() || c.isOffered(metalView.value(), groupView.value()));
+            if (!offered) categoryId = subCategoryId = null;
+        }
+        allCategories = false;
+        showMetal();
+        fillCategories();
+        fillSubCategories();
+        suggestName();
+    }
+
+    private void showMetal() {
+        boolean gold = "GOLD".equals(metalView.value());
+        karatView.setVisibility(gold ? View.VISIBLE : View.GONE);
+        dialog.findViewById(R.id.quick_karat_label).setVisibility(gold ? View.VISIBLE : View.GONE);
+        dialog.findViewById(R.id.quick_purity_layout).setVisibility(gold ? View.GONE : View.VISIBLE);
+        showHuidNumbers();
+        showMaking();
+    }
+
+    /** Ticked: its own making charge. Not ticked: the standard one of the branch, which is said here. */
+    private void showMaking() {
+        boolean own = makingBox.isChecked();
+        dialog.findViewById(R.id.quick_making_fields).setVisibility(own ? View.VISIBLE : View.GONE);
+        Making standard = erp.session.branch() == null || metalView.value() == null ? null : erp.session.branch().standardMaking.get(metalView.value());
+        makingNote.setText(standard == null ? "Not ticked: the standard making charge counts. None is set for this metal yet, so it would be billed without one. The owner sets it in the ERP under Money → Making charge."
+                : "Not ticked: the standard making charge counts, " + standard.inWords() + ".");
+        makingNote.setVisibility(own ? View.GONE : View.VISIBLE);
+    }
+
+    /** What is seldom needed is folded away. */
+    private void showMore(boolean on) {
+        dialog.findViewById(R.id.quick_more).setVisibility(on ? View.VISIBLE : View.GONE);
+        ((Button) dialog.findViewById(R.id.quick_more_button)).setText(on ? R.string.less_details : R.string.more_details);
+    }
 
     private void showHuidNumbers() {
         dialog.findViewById(R.id.quick_huid_layout).setVisibility(hasHuids() ? View.VISIBLE : View.GONE);
@@ -231,17 +354,17 @@ public class QuickAddItemHelper {
         s.setAdapter(a);
     }
 
-    /** The list, a row for "nothing chosen" on top and "Add new…" at the end. */
-    private int fillWithCategories(Spinner s, String none, List<Category> list, String selectedId) {
+    /** The list, a row for "nothing chosen" on top and the others (more) at the end. */
+    private int fillWithCategories(Spinner s, String none, List<Category> list, String selectedId, String... more) {
         List<Category> rows = new ArrayList<>();
         rows.add(row(none));
         rows.addAll(list);
-        rows.add(row("+ Add new…"));
+        for (String m : more) rows.add(row(m));
         ArrayAdapter<Category> a = new ArrayAdapter<>(fragment.requireContext(), android.R.layout.simple_spinner_item, rows);
         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         s.setAdapter(a);
         int at = 0;
-        for (int i = 1; i < rows.size() - 1; i++) if (rows.get(i).erp_id.equals(selectedId)) at = i;
+        for (int i = 1; i <= list.size(); i++) if (rows.get(i).erp_id.equals(selectedId)) at = i;
         s.setSelection(at);
         return at;
     }
@@ -252,17 +375,33 @@ public class QuickAddItemHelper {
         return c;
     }
 
+    private String place() { return groupView.value() == null ? null : Catalogue.place(metalView.value(), groupView.value()); }
+
+    /** Those that are offered for this metal and group; all of them on request, or when the item's own is not among them. */
     private void fillCategories() {
-        final List<Category> list = erp.db.getCategories(null);
-        if (fillWithCategories(categoryView, "Choose…", list, categoryId) == 0) categoryId = null;
+        final List<Category> all = erp.db.getCategories(null), offered = new ArrayList<>();
+        boolean here = categoryId == null;
+        for (Category c : all) if (c.isOffered(metalView.value(), groupView.value())) {
+            offered.add(c);
+            here |= c.erp_id.equals(categoryId);
+        }
+        final boolean everything = allCategories || !here || offered.isEmpty() || offered.size() == all.size();
+        final List<Category> list = everything ? all : offered;
+        if (fillWithCategories(categoryView, "Choose…", list, categoryId, everything ? new String[]{"+ Add new…"} : new String[]{"Show all categories…", "+ Add new…"}) == 0) categoryId = null;
         onPick(categoryView, position -> {
-            if (position == list.size() + 1) {
+            if (!everything && position == list.size() + 1) {
+                allCategories = true;
+                fillCategories();
+                return;
+            }
+            if (position > list.size()) {
                 categoryView.setSelection(0);
-                FragmentCategory.askName(fragment, "New category", null, null, c -> {
+                FragmentCategory.askName(fragment, "New category", null, null, place(), c -> {
                     categoryId = c.erp_id;
                     subCategoryId = null;
                     fillCategories();
                     fillSubCategories();
+                    suggestName();
                 });
                 return;
             }
@@ -271,13 +410,15 @@ public class QuickAddItemHelper {
             categoryId = picked;
             subCategoryId = null;
             fillSubCategories();
-            if (position > 0) suggestName(list.get(position - 1));
+            suggestName();
         });
     }
 
     private void fillSubCategories() {
-        final List<Category> list = categoryId == null ? new ArrayList<Category>() : erp.db.getCategories(categoryId);
-        if (fillWithCategories(subCategoryView, "None", list, subCategoryId) == 0) subCategoryId = null;
+        final List<Category> list = new ArrayList<>();
+        if (categoryId != null) for (Category c : erp.db.getCategories(categoryId))
+            if (groupView.value() == null || c.isOffered(metalView.value(), groupView.value()) || c.erp_id.equals(subCategoryId)) list.add(c);
+        if (fillWithCategories(subCategoryView, "None", list, subCategoryId, "+ Add new…") == 0) subCategoryId = null;
         onPick(subCategoryView, position -> {
             if (position == list.size() + 1) {
                 subCategoryView.setSelection(0);
@@ -285,24 +426,32 @@ public class QuickAddItemHelper {
                     errorView.setText("Choose the category first");
                     return;
                 }
-                FragmentCategory.askName(fragment, "New sub-category", categoryId, null, c -> {
+                FragmentCategory.askName(fragment, "New sub-category", categoryId, null, place(), c -> {
                     subCategoryId = c.erp_id;
                     fillSubCategories();
-                    suggestName(c);
+                    suggestName();
                 });
                 return;
             }
-            subCategoryId = position == 0 ? null : list.get(position - 1).erp_id;
-            if (position > 0) suggestName(list.get(position - 1));
+            String picked = position == 0 ? null : list.get(position - 1).erp_id;
+            if (picked == null ? subCategoryId == null : picked.equals(subCategoryId)) return;
+            subCategoryId = picked;
+            suggestName();
         });
     }
 
-    /** "Ring-13" after 12 rings, unless a name has been typed. */
-    private void suggestName(Category c) {
+    /** "Gents Ring-13" after 12 rings, unless a name has been typed. */
+    private void suggestName() {
         String now = text(nameView);
         if (existing != null || !(now.isEmpty() || now.equals(suggestedName))) return;
-        suggestedName = c.name + "-" + (c.item_count + 1);
+        Category c = find(null, categoryId), design = find(categoryId, subCategoryId);
+        suggestedName = c == null ? "" : Catalogue.nameFor(groupView.value(), c.name, design == null ? null : design.name) + "-" + ((design == null ? c : design).item_count + 1);
         nameView.setText(suggestedName);
+    }
+
+    private Category find(@Nullable String parentId, @Nullable String id) {
+        if (id != null) for (Category c : erp.db.getCategories(parentId)) if (c.erp_id.equals(id)) return c;
+        return null;
     }
 
     private static String text(EditText e) {
@@ -311,9 +460,11 @@ public class QuickAddItemHelper {
 
     // ------------------------------------------------------------------ save
 
-    private void save() {
+    /** next: keeps the form open for another item of the same kind. */
+    private void save(final boolean next) {
         errorView.setText("");
-        final String metal = METALS[metalView.getSelectedItemPosition()], making = text(makingView).isEmpty() ? "FLAT" : MAKING[makingTypeView.getSelectedItemPosition()], name = text(nameView);
+        final String metal = metalView.value(), name = text(nameView);
+        final boolean ownMaking = makingBox.isChecked();
         final long gross = Money.gramsToMg(text(grossView)), net = text(netView).isEmpty() ? gross : Money.gramsToMg(text(netView));
         final Huids huids = new Huids(hasHuids() ? text(huidNumbersView) : "");
         // left empty: one piece of a new item, or one for each HUID; nothing is added to an item that is changed
@@ -323,6 +474,7 @@ public class QuickAddItemHelper {
         if (erp.session.branchId() == null) problem = "Choose your branch first: open the menu and tap Change branch";
         else if (existing == null && savedId == null && photos.list.isEmpty()) problem = "Add a photo of the item";
         else if (photos.list.size() > MAX_PHOTOS) problem = "An item can have at most " + MAX_PHOTOS + " photos";
+        else if (existing == null && groupView.value() == null) problem = "Choose for whom it is: Ladies, Gents, Bachha or Others";
         else if (categoryId == null) problem = "Choose a category";
         else if (name.length() < 2) problem = "Enter the item's name";
         else if (text(shortNameView).length() == 1) problem = "The short name needs at least 2 letters";
@@ -336,6 +488,7 @@ public class QuickAddItemHelper {
         else if (qty > 10000) problem = "At most 10,000 pieces at a time";
         else if (huids.list.size() > qty && (existing == null || qty > 0)) problem = huids.list.size() + " HUID numbers for " + qty + (qty == 1 ? " piece" : " pieces")
                 + (existing == null ? "" : ". For pieces that are in stock already, leave \"Add pieces\" empty.");
+        else if (ownMaking && text(makingView).isEmpty()) problem = "Enter the making charge (0 for none), or take the tick off \"Custom making charge\"";
         else if (Money.rupeesToPaise(text(makingView)) < 0 || Money.rupeesToPaise(text(stoneView)) < 0) problem = "Amounts cannot be negative";
         if (problem != null) {
             errorView.setText(problem);
@@ -343,7 +496,12 @@ public class QuickAddItemHelper {
         }
 
         final JSONObject body = Json.obj("name", name, "categoryId", categoryId, "metal", metal, "grossMg", gross, "netMg", net,
-                "makingType", making, "makingValue", Money.rupeesToPaise(text(makingView)), "stoneValuePaise", Money.rupeesToPaise(text(stoneView)));
+                "customMaking", ownMaking, "stoneValuePaise", Money.rupeesToPaise(text(stoneView)));
+        if (ownMaking) {
+            Json.put(body, "makingType", MAKING[makingTypeView.getSelectedItemPosition()]);
+            Json.put(body, "makingValue", Money.rupeesToPaise(text(makingView)));
+        }
+        if (groupView.value() != null) Json.put(body, "group", groupView.value());
         if (subCategoryId != null) Json.put(body, "subcategoryId", subCategoryId);
         else if (existing != null) Json.put(body, "subcategoryId", JSONObject.NULL);
         if ("GOLD".equals(metal)) {
@@ -371,6 +529,11 @@ public class QuickAddItemHelper {
             @Override
             public void onDone(Boolean ok) {
                 erp.syncNow();
+                if (existing == null) erp.db.addedHere(savedId);
+                if (next && dialog.isShowing() && fragment.isAdded()) {
+                    startNext();
+                    return;
+                }
                 Toast.makeText(app, "Saved in the ERP", Toast.LENGTH_SHORT).show();
                 if (dialog.isShowing()) dialog.dismiss();
             }
@@ -384,6 +547,29 @@ public class QuickAddItemHelper {
                         + ": " + message + "\nPress Save to continue.");
             }
         });
+    }
+
+    /** The item is in the ERP: metal, group, category, design, purity, vendor and making charge stay for the next one. */
+    private void startNext() {
+        Item saved = erp.db.getItemByErpId(savedId);
+        anySaved = true;
+        requestId = UUID.randomUUID().toString();
+        sent = sentDetails = sentPieces = null;
+        savedId = null;
+        detailsSaved = piecesSaved = piecesUnsure = false;
+        photos = new ItemPhotos();
+        photosAdapter = new ImagesAdapter(photos.list, this::askAboutPhoto);
+        ((RecyclerView) dialog.findViewById(R.id.quick_rv_images)).setAdapter(photosAdapter);
+        for (EditText e : new EditText[]{grossView, netView, stoneView, qtyView, huidNumbersView, descriptionView, shortNameView}) e.setText("");
+        qtyView.setEnabled(true);
+        huidNumbersView.setEnabled(true);
+        nameView.setText("");
+        suggestName();
+        showRecent(erp.db.recentKinds(5));
+        showPhotos();
+        setBusy(false);
+        note("Saved" + (saved == null ? "" : " as " + saved.sku) + ". Now the next one: photo and weight.");
+        dialog.findViewById(R.id.quick_scroll_view).scrollTo(0, 0);
     }
 
     /** Runs in the background. Each finished step is remembered. */
@@ -482,6 +668,7 @@ public class QuickAddItemHelper {
         busy = on;
         dialog.setCancelable(!on);
         saveButton.setEnabled(!on);
+        nextButton.setEnabled(!on);
         closeButton.setEnabled(!on);
         progress.setVisibility(on ? View.VISIBLE : View.GONE);
     }

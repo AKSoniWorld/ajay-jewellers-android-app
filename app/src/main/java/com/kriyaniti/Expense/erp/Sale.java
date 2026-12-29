@@ -24,6 +24,20 @@ public class Sale {
         public Pricing.Line priced;             // filled in by price()
     }
 
+    /** Dairy savings the customer uses on this bill. */
+    public static class DairyUse {
+        public final String schemeId, schemeNo;
+        public final long amountPaise;
+        public final boolean cancelsBonus;      // agreed to, because the scheme is not complete
+
+        public DairyUse(String schemeId, String schemeNo, long amountPaise, boolean cancelsBonus) {
+            this.schemeId = schemeId;
+            this.schemeNo = schemeNo;
+            this.amountPaise = amountPaise;
+            this.cancelsBonus = cancelsBonus;
+        }
+    }
+
     public String clientUuid, provisionalNo;
     public String branchId;
     public String customerId;                   // null for a customer this phone does not know yet
@@ -31,6 +45,7 @@ public class Sale {
     public String customerPan;                  // optional, only for a new customer
     public final List<Item> items = new ArrayList<>();
     public final List<Pricing.Exchange> exchanges = new ArrayList<>();
+    public final List<DairyUse> dairy = new ArrayList<>();
     public long discountPaise;
     public boolean gst;
     public boolean printPhotos = true;          // of the items, on the invoice
@@ -47,8 +62,14 @@ public class Sale {
             lines.add(i.priced);
         }
         for (Pricing.Exchange e : exchanges) Pricing.priceExchange(e, exchangeRates);
-        totals = Pricing.calculate(lines, exchanges, discountPaise, gst);
+        totals = Pricing.calculate(lines, exchanges, discountPaise, gst, dairyPaise());
         return totals;
+    }
+
+    public long dairyPaise() {
+        long sum = 0;
+        for (DairyUse d : dairy) sum += d.amountPaise;
+        return sum;
     }
 
     public long paidPaise() { return cashPaise + upiPaise + cardPaise + bankPaise; }
@@ -77,6 +98,15 @@ public class Sale {
             for (Pricing.Exchange e : exchanges)
                 ex.put(Json.obj("metal", e.metal, "grossMg", e.grossMg, "lessMg", e.lessMg, "purityPct", e.purityPct));
             Json.put(b, "exchanges", ex);
+        }
+        if (!dairy.isEmpty()) {
+            JSONArray used = new JSONArray();
+            for (DairyUse d : dairy) {
+                JSONObject one = Json.obj("schemeId", d.schemeId, "amountPaise", d.amountPaise);
+                if (d.cancelsBonus) Json.put(one, "confirmForfeitBonus", true);
+                used.put(one);
+            }
+            Json.put(b, "dairy", used);
         }
         if (discountPaise > 0) Json.put(b, "discountPaise", discountPaise);
         Json.put(b, "taxMode", gst ? "GST" : "NON_GST");

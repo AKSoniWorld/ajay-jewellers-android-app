@@ -8,8 +8,8 @@ android {
         applicationId "com.kriyaniti.Expense"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 19
-        versionName "3.9.1"
+        versionCode 21
+        versionName "3.11"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

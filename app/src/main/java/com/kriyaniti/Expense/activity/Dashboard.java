@@ -29,6 +29,7 @@ import com.kriyaniti.Expense.erp.Session;
 import com.kriyaniti.Expense.fragment.FragmentBills;
 import com.kriyaniti.Expense.fragment.FragmentCategory;
 import com.kriyaniti.Expense.fragment.FragmentCustomer;
+import com.kriyaniti.Expense.fragment.FragmentDairy;
 import com.kriyaniti.Expense.fragment.FragmentHomeDashboard;
 import com.kriyaniti.Expense.fragment.FragmentItem;
 import com.kriyaniti.Expense.fragment.FragmentSalesDashboard;
@@ -200,6 +201,7 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
         int id = item.getItemId();
         if (id == R.id.nav_today_price) new RatesDialog(this).show();
         else if (id == R.id.nav_customer) show(new FragmentCustomer(), getString(R.string.nav_customer));
+        else if (id == R.id.nav_dairy) show(new FragmentDairy(), getString(R.string.nav_dairy));
         else if (id == R.id.nav_entry) show(new FragmentItem(), getString(R.string.nav_entry));
         else if (id == R.id.nav_category) show(new FragmentCategory(), getString(R.string.nav_category));
         else if (id == R.id.nav_qrcode) new ManageQR(this).showUpiQR(0);
@@ -220,7 +222,7 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
 
     private void signOut() {
         if (!erp.canSignOut()) {
-            DialogUtils.showMessageDialog(this, "Bills are still on this phone",
+            DialogUtils.showMessageDialog(this, "Bills or instalments are still on this phone",
                     "Open Bills and finish the waiting ones first. They can only be sent while you are signed in.", R.string.ok, 0);
             return;
         }

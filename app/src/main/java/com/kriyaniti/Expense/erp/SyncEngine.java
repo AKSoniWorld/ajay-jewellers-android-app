@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Sends waiting bills, then refreshes the phone's copy of the ERP (see docs/SYNC_PROTOCOL.md in the ERP repo).
+ * Sends waiting bills and dairy instalments, then refreshes the phone's copy of the ERP (see docs/SYNC_PROTOCOL.md in the ERP repo).
  * The copy is read-only: products, prices and customers are changed in the ERP, never merged back from a phone.
  */
 public class SyncEngine {
@@ -51,14 +51,14 @@ public class SyncEngine {
                 if (uuid == null) continue;
                 switch (status) {
                     case "APPLIED":
-                        store.saleApplied(uuid, Json.str(r, "invoiceId"), Json.str(r, "invoiceNumber", ""));
+                        store.saleApplied(uuid, Json.str(r, "invoiceId"), Json.str(r, "invoiceNumber", Json.str(r, "receiptNo", "")));
                         break;
                     case "NEEDS_REVIEW":
                     case "FAILED":
-                        store.saleProblem(uuid, status, Json.str(r, "error", "The ERP could not finish this bill"), Json.str(r, "invoiceId"));
+                        store.saleProblem(uuid, status, Json.str(r, "error", "The ERP could not finish this"), Json.str(r, "invoiceId"));
                         break;
                     case "RESOLVED":                                                          // the owner settled it in the ERP's review screen
-                        store.saleApplied(uuid, Json.str(r, "invoiceId"), Json.str(r, "invoiceNumber", ""));
+                        store.saleSettled(uuid);
                         break;
                     default:                                                                  // PROCESSING: ask again next time
                 }
@@ -68,7 +68,7 @@ public class SyncEngine {
 
     private static JSONArray ops(List<Store.Waiting> batch) {
         JSONArray ops = new JSONArray();
-        for (Store.Waiting w : batch) ops.put(Json.obj("clientUuid", w.clientUuid, "type", "SALE", "payload", w.payload));
+        for (Store.Waiting w : batch) ops.put(Json.obj("clientUuid", w.clientUuid, "type", w.type, "payload", w.payload));
         return ops;
     }
 
@@ -80,7 +80,9 @@ public class SyncEngine {
         for (int i = 0; i < results.length(); i++) {
             JSONObject r = results.optJSONObject(i);
             String status = Json.str(r, "status", ""), uuid = Json.str(r, "clientUuid");
-            if (uuid != null && (status.equals("APPLIED") || status.equals("RESOLVED"))) store.saleApplied(uuid, Json.str(r, "invoiceId"), Json.str(r, "invoiceNumber", ""));
+            if (uuid == null) continue;
+            if (status.equals("APPLIED")) store.saleApplied(uuid, Json.str(r, "invoiceId"), Json.str(r, "invoiceNumber", ""));
+            else if (status.equals("RESOLVED")) store.saleSettled(uuid);
         }
     }
 
@@ -92,7 +94,7 @@ public class SyncEngine {
         JSONObject current = Json.arr(rates, "items").optJSONObject(0);
         if (current != null) store.saveRates(branchId, current);
         return pullCollection("categories", null) && pullCollection("products", null)
-                && (branchId == null || pullCollection("stock", branchId)) && pullCollection("customers", null);
+                && (branchId == null || pullCollection("stock", branchId)) && pullCollection("customers", null) && pullCollection("dairy", null);
     }
 
     private boolean pullCollection(String name, String branchId) throws IOException, ErpException {

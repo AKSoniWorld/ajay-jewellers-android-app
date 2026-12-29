@@ -44,7 +44,7 @@ public class FragmentItem extends Fragment implements Erp.SyncListener {
         add.setVisibility(erp.session.isOwnerOrAdmin() ? View.VISIBLE : View.GONE);
         add.setOnClickListener(v -> {
             addHelper = new QuickAddItemHelper(this, () -> refresh(getView()));
-            addHelper.showAdd(null, null, "GOLD");
+            addHelper.showAdd(null, null, null, null);
         });
         refresh(root);
         return root;

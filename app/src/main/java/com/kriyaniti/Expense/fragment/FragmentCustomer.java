@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.adapter.CustomerAdapter;
 import com.kriyaniti.Expense.billing.MoneyDialog;
+import com.kriyaniti.Expense.billing.PayModeChoice;
 import com.kriyaniti.Expense.erp.DuePayment;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.erp.Json;
@@ -67,6 +68,11 @@ public class FragmentCustomer extends Fragment {
             public void onCollectDue(Customer c, long due) { collectDue(c, due); }
 
             @Override
+            public void onDairy(Customer c) {
+                requireActivity().getSupportFragmentManager().beginTransaction().replace(R.id.frame_container, FragmentDairy.ofCustomer(c)).addToBackStack(null).commit();
+            }
+
+            @Override
             public void onChangeTaxIds(Customer c, String panNow, String gstinNow) { askTaxIds(c, panNow, gstinNow); }
         });
         list.setAdapter(adapter);
@@ -82,7 +88,7 @@ public class FragmentCustomer extends Fragment {
         }
         // The last payment never got a clear answer. Finish that one first: a new one could be the same money again.
         new AlertDialog.Builder(requireContext()).setTitle("Payment not confirmed")
-                .setMessage(Money.inr(unsure.amountPaise) + " (" + MoneyDialog.modeName(requireContext(), unsure.mode) + ") from " + c.name + " on " + when(unsure.madeAt)
+                .setMessage(Money.inr(unsure.amountPaise) + " (" + PayModeChoice.name(requireContext(), unsure.mode) + ") from " + c.name + " on " + when(unsure.madeAt)
                         + " got no clear answer from the ERP.\n\nSend it again? If the ERP already has it, it will not be recorded twice.")
                 .setPositiveButton("Send again", (d, w) -> send(c, unsure))
                 .setNeutralButton("Change amount", (d, w) -> MoneyDialog.ask(requireContext(), "Due from " + c.name, Math.min(unsure.amountPaise, due), due,

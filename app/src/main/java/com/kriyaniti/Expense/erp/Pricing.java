@@ -46,7 +46,7 @@ public final class Pricing {
 
     public static class Totals {
         public long jewellery, making, discountPaise, taxable, cgst, sgst, gst, grossTotal;
-        public long goldExchange, silverExchange, subtotal, roundOff, finalPayable;
+        public long goldExchange, silverExchange, subtotal, dairy, roundOff, finalPayable;
     }
 
     /** GOLD_22K, GOLD_18K, GOLD_24K, SILVER; null for diamond, which has no metal rate. */
@@ -140,8 +140,12 @@ public final class Pricing {
         return a < b || (a == b && amount > bestAmount);
     }
 
-    /** Jewellery + making − discount + GST − old gold − old silver, rounded to whole rupees. The discount comes off making first. */
     public static Totals calculate(List<Line> lines, List<Exchange> exchanges, long discountPaise, boolean gst) throws PricingException {
+        return calculate(lines, exchanges, discountPaise, gst, 0);
+    }
+
+    /** Jewellery + making − discount + GST − old gold − old silver − dairy savings, rounded to whole rupees. The discount comes off making first. */
+    public static Totals calculate(List<Line> lines, List<Exchange> exchanges, long discountPaise, boolean gst, long dairyPaise) throws PricingException {
         int pct = gst ? GST_PCT : 0;
         long jewellery = 0, making = 0;
         for (Line l : lines) {
@@ -175,8 +179,12 @@ public final class Pricing {
             else t.silverExchange += e.valuePaise;
         }
         t.subtotal = t.grossTotal - t.goldExchange - t.silverExchange;
-        t.finalPayable = Math.round(t.subtotal / 100.0) * 100;
-        t.roundOff = t.finalPayable - t.subtotal;
+        if (dairyPaise < 0) throw new PricingException("Dairy savings cannot be negative");
+        if (dairyPaise > Math.max(t.subtotal, 0)) throw new PricingException("The dairy savings used are more than the bill. At most " + Money.inr(Math.max(t.subtotal, 0)) + " can be used.");
+        t.dairy = dairyPaise;
+        long exact = t.subtotal - t.dairy;
+        t.finalPayable = Math.round(exact / 100.0) * 100;
+        t.roundOff = t.finalPayable - exact;
         if (t.finalPayable < 0) throw new PricingException("Old gold/silver is worth more than the bill. Add items or reduce it.");
         return t;
     }

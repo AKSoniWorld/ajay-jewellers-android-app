@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/** Bills of this branch: first those still on this phone, then the ERP's own list (also bills made at the counter). */
+/** Bills of this branch: first those still on this phone, with dairy instalments, then the ERP's own list (also bills made at the counter). */
 public class FragmentBills extends Fragment implements Erp.SyncListener {
 
     private static final int PAGE = 30;
@@ -142,7 +142,7 @@ public class FragmentBills extends Fragment implements Erp.SyncListener {
     }
 
     private void open(final WaitingBill w) {
-        String text = w.customer_name + ", " + w.customer_mobile + "\n" + Money.inr(w.amount_paise) + ", " + (w.item_count == 1 ? "1 item" : w.item_count + " items")
+        String text = w.customer_name + ", " + w.customer_mobile + "\n" + Money.inr(w.amount_paise) + ", " + what(w)
                 + "\n\n" + explain(w);
         AlertDialog.Builder b = new AlertDialog.Builder(requireContext()).setTitle(w.provisional_no).setMessage(text).setPositiveButton(R.string.ok, null);
         if (!"PENDING".equals(w.status) && !"SENDING".equals(w.status)) {
@@ -156,16 +156,23 @@ public class FragmentBills extends Fragment implements Erp.SyncListener {
         b.show();
     }
 
+    private static String what(WaitingBill w) {
+        String n = w.item_count == 1 ? "1 " : w.item_count + " ", s = w.item_count == 1 ? "" : "s";
+        return w.is_instalment ? n + "dairy instalment" + s : n + "item" + s;
+    }
+
     private static String explain(WaitingBill w) {
         if ("NEEDS_REVIEW".equals(w.status)) return "The ERP has this bill but could not finish it. The owner finishes it in the ERP under Sync review. This phone asks by itself and then shows the bill with its number.\n\n" + w.error;
-        if ("FAILED".equals(w.status)) return "The ERP refused this bill:\n" + w.error;
+        if ("FAILED".equals(w.status)) return "The ERP refused this " + (w.is_instalment ? "instalment" : "bill") + ":\n" + w.error;
         return "Waiting to be sent. This happens by itself while the app is open and the internet works.";
     }
 
     private void askDiscard(final WaitingBill w) {
         boolean review = "NEEDS_REVIEW".equals(w.status);
         new AlertDialog.Builder(requireContext()).setTitle("Remove " + w.provisional_no + " from this phone?")
-                .setMessage(review ? "It stays in the ERP's Sync review list." : "The ERP does NOT have this bill. Remove it only after entering the sale in the ERP yourself.")
+                .setMessage(review ? "It stays in the ERP's Sync review list." : w.is_instalment
+                        ? "The ERP does NOT have this instalment. Remove it only after entering it in the ERP yourself, or after giving the money back."
+                        : "The ERP does NOT have this bill. Remove it only after entering the sale in the ERP yourself.")
                 .setPositiveButton("Remove", (d, i) -> {
                     erp.db.discardBill(w.client_uuid);
                     load(true);
@@ -202,7 +209,7 @@ public class FragmentBills extends Fragment implements Erp.SyncListener {
                 final WaitingBill w = waiting.get(position);
                 boolean problem = "FAILED".equals(w.status) || "NEEDS_REVIEW".equals(w.status);
                 h.number.setText(w.provisional_no);
-                h.customer.setText(w.customer_name);
+                h.customer.setText(w.is_instalment ? w.customer_name + ", " + what(w) : w.customer_name);
                 h.date.setText(date(w.made_at));
                 h.amount.setText(Money.inr(w.amount_paise));
                 h.note(problem ? ("FAILED".equals(w.status) ? "Refused by the ERP. Tap to see why." : "Needs review in the ERP") : "Waiting to be sent", problem);

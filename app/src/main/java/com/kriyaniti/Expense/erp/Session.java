@@ -7,7 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /** Who is signed in, to which ERP, in which branch. Private to the app and left out of phone backups. */
@@ -85,6 +87,8 @@ public class Session implements TokenStore {
         public String upiId, upiName;           // the branch's own UPI ID for the payment QR; null when none is set
         public boolean gstRegistered;
         public final Pricing.StaffLimit staffLimit = new Pricing.StaffLimit();
+        /** The making charge of all items without one of their own, by metal. Set by the admin or the owner in the ERP. */
+        public final Map<String, Making> standardMaking = new HashMap<>();
 
         @Override
         public String toString() { return name; }
@@ -110,6 +114,8 @@ public class Session implements TokenStore {
                 b.whatsapp = Json.str(o, "whatsappNumber", "");
                 b.gstRegistered = o.optBoolean("gstRegistered", true);
                 JSONObject upi = o.optJSONObject("upi"), limit = o.optJSONObject("staffDiscount");
+                JSONObject making = o.optJSONObject("standardMaking");
+                for (String m : Catalogue.METALS) if (making != null && Making.of(making.optJSONObject(m)) != null) b.standardMaking.put(m, Making.of(making.optJSONObject(m)));
                 b.upiId = Json.str(upi, "id");
                 b.upiName = Json.str(upi, "name", b.name);
                 if (limit != null && !limit.isNull("maxPct")) b.staffLimit.maxPct = limit.optDouble("maxPct", 100);

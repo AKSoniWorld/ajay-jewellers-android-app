@@ -4,8 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.text.InputType;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -48,7 +46,6 @@ import java.util.UUID;
  */
 public class BillDialog implements Erp.SyncListener {
 
-    private static final String MOBILE = "[6-9]\\d{9}";
     private static final int MAX_EXCHANGES = 10;
 
     private final Context ctx;
@@ -57,10 +54,11 @@ public class BillDialog implements Erp.SyncListener {
     private final Session.Branch branch;
 
     private Dialog dialog;
-    private AutoCompleteTextView mobileView;
-    private EditText nameView, panView, discountView;
+    private EditText panView, discountView;
+    private CustomerBox customer;
+    private DairyFields dairy;
     private PayFields pay;
-    private TextView customerNote, totalsView, payableView, errorView, rateNote;
+    private TextView totalsView, payableView, errorView, rateNote;
     private RadioButton gstButton;
     private LinearLayout exchangeList, huidBox, huidRows;
     private CheckBox allowDueBox, photosBox;
@@ -72,7 +70,6 @@ public class BillDialog implements Erp.SyncListener {
     private Map<String, List<String>> huidsInStock;                      // by product; null until the ERP has answered
     private final Map<String, List<String>> huidsChosen = new HashMap<>();
     private Item askWhenLoaded;
-    private Customer known;
     private Pricing.Totals totals;
     private boolean filling, busy;
 
@@ -92,10 +89,7 @@ public class BillDialog implements Erp.SyncListener {
         }
         dialog = DialogUtils.createDialog(ctx, R.layout.bill_dialog);
         dialog.setCanceledOnTouchOutside(false);
-        mobileView = dialog.findViewById(R.id.bill_mobile);
-        nameView = dialog.findViewById(R.id.bill_name);
         panView = dialog.findViewById(R.id.bill_pan);
-        customerNote = dialog.findViewById(R.id.bill_customer_note);
         gstButton = dialog.findViewById(R.id.bill_gst);
         exchangeList = dialog.findViewById(R.id.bill_exchanges);
         huidBox = dialog.findViewById(R.id.bill_huids);
@@ -116,6 +110,7 @@ public class BillDialog implements Erp.SyncListener {
         ((TextView) dialog.findViewById(R.id.bill_branch)).setText(branch.name);
 
         setUpCustomer();
+        dairy = new DairyFields(dialog, this::recalculate, this::leftForDairy);
 
         // An unregistered branch can only make bills without GST (the ERP refuses anything else).
         RadioGroup tax = dialog.findViewById(R.id.bill_tax);
@@ -156,38 +151,20 @@ public class BillDialog implements Erp.SyncListener {
         if (now.isEmpty()) return;
         cart = now;
         CharSequence message = totals == null ? "" : errorView.getText();    // keep "the rate has changed" on screen
+        dairy.refresh();
         recalculate();
         showHuids();
-        if (totals != null) errorView.setText(message);
+        if (totals != null && errorView.getText().length() == 0) errorView.setText(message);
     }
 
     // ------------------------------------------------------------------ customer
 
     private void setUpCustomer() {
-        final List<String> rows = new ArrayList<>();
-        for (Customer c : erp.db.searchCustomers("", 20000)) rows.add(c.mobile + "  " + c.name);
-        mobileView.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_dropdown_item_1line, rows));
-        mobileView.setThreshold(3);
-        mobileView.setOnItemClickListener((parent, view, position, id) -> {
-            String row = String.valueOf(parent.getItemAtPosition(position));
-            mobileView.setText(row.substring(0, Math.min(10, row.length())), false);
-            mobileView.setSelection(mobileView.getText().length());
-        });
-        ListScreen.onType(mobileView, this::lookUpCustomer);
-    }
-
-    private void lookUpCustomer(String typed) {
-        String mobile = typed.trim();
-        Customer c = mobile.matches(MOBILE) ? erp.db.getCustomerByMobile(mobile) : null;
-        if (c != null) {
-            nameView.setText(c.name);
-            customerNote.setText("Existing customer. A PAN typed here is saved only if the ERP has none yet.");
-        } else {
-            if (known != null) nameView.setText("");
-            customerNote.setText(mobile.matches(MOBILE) ? "New customer: will be saved in the ERP with this bill" : "");
-        }
-        known = c;
-        nameView.setEnabled(c == null);                          // names are corrected in the ERP, not by billing
+        customer = new CustomerBox(ctx, dialog.findViewById(R.id.bill_mobile), dialog.findViewById(R.id.bill_name), dialog.findViewById(R.id.bill_customer_note),
+                "Existing customer. A PAN typed here is saved only if the ERP has none yet.", "New customer: will be saved in the ERP with this bill", () -> {
+                    dairy.show(customer.known());
+                    recalculate();
+                });
     }
 
     // ------------------------------------------------------------------ hallmark numbers
@@ -415,7 +392,19 @@ public class BillDialog implements Erp.SyncListener {
         s.printPhotos = photosBox.isChecked();
         s.exchanges.addAll(exchanges);
         s.discountPaise = Math.max(0, Money.rupeesToPaise(text(discountView)));
+        s.dairy.addAll(dairy.used());
         return s;
+    }
+
+    /** What dairy savings can still pay on this bill, next to the other schemes used: the bill after old gold and silver. */
+    private long leftForDairy(long usedFromOthers) {
+        try {
+            Sale s = draft();
+            s.dairy.clear();
+            return Math.max(0, s.price(erp.session.rates("SALE"), erp.session.rates("EXCHANGE")).subtotal - usedFromOthers);
+        } catch (Pricing.PricingException e) {
+            return 0;
+        }
     }
 
     private void recalculate() {
@@ -443,12 +432,14 @@ public class BillDialog implements Erp.SyncListener {
         if (totals.gst > 0) b.append("\nGST ").append(Pricing.GST_PCT).append("%: ").append(Money.inr(totals.gst));
         if (totals.goldExchange > 0) b.append("\nOld gold: -").append(Money.inr(totals.goldExchange));
         if (totals.silverExchange > 0) b.append("\nOld silver: -").append(Money.inr(totals.silverExchange));
+        if (totals.dairy > 0) b.append("\nDairy savings: -").append(Money.inr(totals.dairy));
         if (totals.roundOff != 0) b.append("\nRound off: ").append(Money.inr(totals.roundOff));
         Pricing.StaffLimit limit = staffLimit();
         Long canTakeOff = Pricing.staffDiscountAllowed(limit, Pricing.fullPrice(totals, isGst()));
         if (canTakeOff != null) b.append("\nYou can take off up to ").append(Money.inr(canTakeOff));
         totalsView.setText(b.toString());
         String tooMuch = Pricing.staffDiscountProblem(limit, totals, isGst());
+        if (tooMuch == null) tooMuch = dairy.tooMuch();
         if (tooMuch != null) errorView.setText(tooMuch);
 
         long left = totals.finalPayable - pay.sum();
@@ -465,9 +456,8 @@ public class BillDialog implements Erp.SyncListener {
 
     private void check() {
         if (busy || totals == null) return;
-        String mobile = text(mobileView), name = known != null ? known.name : text(nameView);
-        if (!mobile.matches(MOBILE)) { errorView.setText("Enter the customer's 10-digit mobile number"); return; }
-        if (name.length() < 2) { errorView.setText("Enter the customer's name"); return; }
+        String mobile = customer.mobile(), name = customer.name(), missing = customer.problem();
+        if (missing != null) { errorView.setText(missing); return; }
         String pan = TaxId.clean(text(panView)), wrongPan = TaxId.panProblem(pan);
         if (wrongPan != null) { errorView.setText(wrongPan); return; }
         for (Item i : cart) if (i.cart_qty > i.stock_qty) {
@@ -483,6 +473,8 @@ public class BillDialog implements Erp.SyncListener {
             if (all.contains(h)) { errorView.setText("HUID " + h + " is on this bill twice"); return; }
             all.add(h);
         }
+        String wrongDairy = dairy.problem();
+        if (wrongDairy != null) { errorView.setText(wrongDairy); return; }
 
         final Sale s = draft();
         try {
@@ -494,6 +486,7 @@ public class BillDialog implements Erp.SyncListener {
         String tooMuch = Pricing.staffDiscountProblem(staffLimit(), s.totals, s.gst);
         if (tooMuch != null) { errorView.setText(tooMuch); return; }
         // With a PAN the customer goes by mobile number: the ERP then finds him and adds the PAN if he has none.
+        Customer known = customer.known();
         s.customerId = known == null || !pan.isEmpty() ? null : known.erp_id;
         s.customerPan = pan.isEmpty() ? null : pan;
         s.customerName = name;
@@ -513,6 +506,8 @@ public class BillDialog implements Erp.SyncListener {
 
         StringBuilder m = new StringBuilder(name + ", " + mobile + "\n").append(PayFields.text(s.cashPaise, s.upiPaise, s.cardPaise, s.bankPaise, s.bankRef));
         if (due > 0) m.append("\nDue: ").append(Money.inr(due));
+        if (s.dairyPaise() > 0) m.append("\nFrom dairy savings: ").append(Money.inr(s.dairyPaise()));
+        for (Sale.DairyUse d : s.dairy) if (d.cancelsBonus) m.append("\n\nThe bonus of ").append(d.schemeNo).append(" is cancelled with this bill.");
         new AlertDialog.Builder(ctx).setTitle("Finish bill of " + Money.inr(s.totals.finalPayable) + "?").setMessage(m.toString())
                 .setPositiveButton(R.string.finish_bill, (d, w) -> submit(s)).setNegativeButton(R.string.back, null).show();
     }
@@ -535,6 +530,7 @@ public class BillDialog implements Erp.SyncListener {
                         break;
                     default:
                         cart = erp.db.getCart();                  // the items are back in the cart
+                        dairy.refresh();
                         errorView.setText(r.message);
                         loadHuids();
                 }

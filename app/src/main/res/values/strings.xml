@@ -15,6 +15,7 @@
     <string name="nav_price">Today\'s rate</string>
     <string name="nav_customer">Customers</string>
     <string name="nav_entry">Items</string>
+    <string name="nav_dairy">Dairy savings</string>
     <string name="nav_category">Categories</string>
     <string name="nav_subcategory">Sub-category</string>
     <string name="nav_brand">Brand</string>
@@ -93,7 +94,7 @@
     <string name="item_weight">Weight</string>
     <string name="item_vendor">Vendor (optional)</string>
     <string name="new_vendor">New vendor</string>
-    <string name="item_desc">Description</string>
+    <string name="item_desc">Description (size, stone weight, handmade or machine-made)</string>
     <string name="item_details">Item Details</string>
     <string name="save_item">Save</string>
     <string name="return_item">Return</string>
@@ -183,6 +184,16 @@
     <string name="metal_gold">Gold</string>
     <string name="metal_silver">Silver</string>
     <string name="metal_diamond">Diamond</string>
+    <string name="whom_all">All</string>
+    <string name="item_group">For whom</string>
+    <string name="custom_making">Custom making charge</string>
+    <string name="more_details">More details: description, net weight, HUID, pieces ▾</string>
+    <string name="less_details">Fewer details ▴</string>
+    <string name="save_next">Save and add next</string>
+    <string name="whom_ladies">Ladies</string>
+    <string name="whom_gents">Gents</string>
+    <string name="whom_bachha">Bachha</string>
+    <string name="whom_others">Others</string>
 
     /* Lists */
     <string name="add">Add</string>
@@ -203,6 +214,33 @@
     <string name="customer_pan">PAN (optional)</string>
     <string name="add_pan">Add PAN or GSTIN</string>
     <string name="change_pan">Change PAN or GSTIN</string>
+
+    /* Dairy savings */
+    <string name="search_schemes">Customer name, mobile or scheme number</string>
+    <string name="collect">Collect</string>
+    <string name="collect_instalment">Collect instalment</string>
+    <string name="dairy_use">Amount to use (₹)</string>
+    <string name="dairy_use_all">Use all</string>
+    <string name="dairy_agree">This scheme is not complete yet. Using it now cancels its bonus. The customer agrees.</string>
+    <string name="scheme_paid">Paid so far</string>
+    <string name="scheme_balance">Usable balance</string>
+    <string name="scheme_count">Instalments</string>
+    <string name="scheme_due">Due now</string>
+    <string name="scheme_payments">Payments</string>
+    <string name="scheme_history">Balance history</string>
+    <string name="scheme_missing">This scheme is not on this phone yet. Pull down on the dairy list to sync.</string>
+    <string name="new_scheme">New dairy scheme</string>
+    <string name="scheme_monthly">Monthly amount (₹)</string>
+    <string name="scheme_months">Months</string>
+    <string name="scheme_bonus">Bonus when fully paid (instalments)</string>
+    <string name="scheme_no_bonus">None</string>
+    <string name="scheme_create">Create scheme</string>
+    <string name="number_1" translatable="false">1</string>
+    <string name="number_2" translatable="false">2</string>
+    <string name="number_3" translatable="false">3</string>
+    <string name="number_6" translatable="false">6</string>
+    <string name="number_11" translatable="false">11</string>
+    <string name="number_12" translatable="false">12</string>
 
     /* Selling */
     <string name="search_to_sell">Item name or SKU</string>
@@ -255,6 +293,7 @@
     <string name="net_weight">Net weight (g), empty = same as gross</string>
     <string name="making_type">Making charge</string>
     <string name="making_value">Making amount (leave empty if none)</string>
+    <string name="making_own">Making amount (0 for none)</string>
     <string name="stone_value">Stone / diamond value (₹)</string>
     <string name="opening_pieces">Pieces in stock (1 if left empty)</string>
     <string name="add_pieces">Add pieces</string>

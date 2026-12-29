@@ -1,5 +1,6 @@
 package com.kriyaniti.Expense.model;
 
+import com.kriyaniti.Expense.erp.Catalogue;
 import com.kriyaniti.Expense.erp.Money;
 import com.kriyaniti.Expense.erp.NewItem;
 import com.kriyaniti.Expense.erp.Pricing;
@@ -26,12 +27,16 @@ public class Item implements Serializable {
 
     /** GOLD | SILVER | DIAMOND */
     public String metal;
+    /** LADIES | GENTS | BACHHA | OTHERS, or null when nobody has told the ERP. */
+    public String group;
     public Integer karat;
     public double purity_pct;
     public long gross_mg;
     public long net_mg;
+    /** The making charge that counts: its own, or the branch's standard one when custom_making is off. */
     public String making_type;
     public long making_value;
+    public boolean custom_making = true;
     public long stone_paise;
     /** Hallmarked item that the ERP bills only with the HUID of every piece. */
     public boolean huid_required;
@@ -100,6 +105,12 @@ public class Item implements Serializable {
 
     public String categoryText() {
         if (category == null) return "";
+        return groupText() + categoryAlone();
+    }
+
+    private String groupText() { return group == null || group.isEmpty() ? "" : Catalogue.groupName(group) + " / "; }
+
+    private String categoryAlone() {
         return sub_category == null || sub_category.trim().isEmpty() ? category : category + " / " + sub_category;
     }
 

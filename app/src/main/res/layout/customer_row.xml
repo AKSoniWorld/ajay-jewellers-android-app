@@ -82,6 +82,14 @@
                 android:visibility="gone" />
 
             <Button
+                android:id="@+id/customer_dairy"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nav_dairy"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/customer_pan"
                 style="@style/Widget.AppCompat.Button.Borderless"
                 android:layout_width="wrap_content"

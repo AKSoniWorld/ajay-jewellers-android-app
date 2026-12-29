@@ -1,5 +1,6 @@
 package com.kriyaniti.Expense.utils;
 
+import com.kriyaniti.Expense.erp.Instalment;
 import com.kriyaniti.Expense.erp.Money;
 import com.kriyaniti.Expense.erp.Pricing;
 import com.kriyaniti.Expense.erp.Sale;
@@ -44,11 +45,7 @@ public final class PrintText {
      */
     public static String receipt(Sale s, String branchName, String branchAddress, String invoiceNumber) {
         Pricing.Totals t = s.totals;
-        StringBuilder b = new StringBuilder();
-        line(b, center("AJAY JEWELLERS"));
-        if (branchName != null && !branchName.isEmpty() && !branchName.equalsIgnoreCase("Ajay Jewellers")) line(b, center(branchName));
-        for (String part : wrap(branchAddress)) line(b, center(part));
-        rule(b);
+        StringBuilder b = heading(branchName, branchAddress);
         if (invoiceNumber == null) {
             line(b, center("PROVISIONAL RECEIPT"));
             line(b, center("NOT A TAX INVOICE"));
@@ -57,9 +54,7 @@ public final class PrintText {
             line(b, center("PAYMENT RECEIPT"));
             line(b, "Bill: " + invoiceNumber);
         }
-        SimpleDateFormat f = new SimpleDateFormat("dd-MM-yyyy hh:mm a", Locale.ENGLISH);
-        f.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        line(b, f.format(new Date(s.madeAt)));
+        line(b, time(s.madeAt));
         line(b, s.customerName);
         line(b, s.customerMobile);
         rule(b);
@@ -75,6 +70,7 @@ public final class PrintText {
         if (s.gst) line(b, pair("GST " + Pricing.GST_PCT + "%", Money.plain(t.gst)));
         if (t.goldExchange > 0) line(b, pair("Old gold", "-" + Money.plain(t.goldExchange)));
         if (t.silverExchange > 0) line(b, pair("Old silver", "-" + Money.plain(t.silverExchange)));
+        if (t.dairy > 0) line(b, pair("Dairy savings", "-" + Money.plain(t.dairy)));
         line(b, pair("NET PAYABLE Rs", Money.plain(t.finalPayable)));
         rule(b);
         if (s.cashPaise > 0) line(b, pair("Cash", Money.plain(s.cashPaise)));
@@ -91,6 +87,49 @@ public final class PrintText {
         } else line(b, center("Thank you"));
         b.append("\r\n\r\n\r\n");
         return b.toString();
+    }
+
+    /** For an instalment of dairy savings. receiptNo = null → it has not reached the ERP yet, so the paper says it is provisional. */
+    public static String instalment(Instalment i, String payMode, String branchName, String branchAddress, String receiptNo) {
+        StringBuilder b = heading(branchName, branchAddress);
+        line(b, center("DAIRY (MONTHLY SAVINGS)"));
+        line(b, center(receiptNo == null ? "PROVISIONAL SLIP" : "RECEIPT"));
+        line(b, "No: " + (receiptNo == null ? i.provisionalNo : receiptNo));
+        line(b, time(i.madeAt));
+        line(b, i.customerName);
+        line(b, i.customerMobile);
+        rule(b);
+        line(b, "Scheme " + i.schemeNo);
+        line(b, pair("Instalments paid now", String.valueOf(i.count)));
+        line(b, pair("Paid so far", i.paidMonths + " of " + i.months));
+        line(b, pair("Total deposited", Money.plain(i.depositedPaise)));
+        line(b, pair("Paid by", payMode));
+        if (!i.ref.isEmpty()) line(b, "  No. " + i.ref);
+        rule(b);
+        line(b, pair("AMOUNT RECEIVED Rs", Money.plain(i.amountPaise)));
+        rule(b);
+        if (receiptNo == null) {
+            line(b, "Your receipt number comes when");
+            line(b, "this is synced. Please keep");
+            line(b, "this slip.");
+        } else line(b, center("Thank you"));
+        b.append("\r\n\r\n\r\n");
+        return b.toString();
+    }
+
+    private static StringBuilder heading(String branchName, String branchAddress) {
+        StringBuilder b = new StringBuilder();
+        line(b, center("AJAY JEWELLERS"));
+        if (branchName != null && !branchName.isEmpty() && !branchName.equalsIgnoreCase("Ajay Jewellers")) line(b, center(branchName));
+        for (String part : wrap(branchAddress)) line(b, center(part));
+        rule(b);
+        return b;
+    }
+
+    private static String time(long ms) {
+        SimpleDateFormat f = new SimpleDateFormat("dd-MM-yyyy hh:mm a", Locale.ENGLISH);
+        f.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+        return f.format(new Date(ms));
     }
 
     /** To see whether the chosen printer works. */

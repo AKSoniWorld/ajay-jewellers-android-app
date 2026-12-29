@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider;
 
 import com.bumptech.glide.Glide;
 import com.kriyaniti.Expense.erp.Erp;
+import com.kriyaniti.Expense.erp.ErpApi;
 import com.kriyaniti.Expense.model.Item;
 
 import java.io.File;
@@ -17,7 +18,7 @@ import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sends item photos to WhatsApp, and opens or sends bill PDFs. */
+/** Sends item photos to WhatsApp, and opens or sends the PDFs of bills and dairy receipts. */
 public final class Sharing {
 
     private Sharing() {}
@@ -53,12 +54,21 @@ public final class Sharing {
 
     /** Fetches the bill's PDF from the ERP and opens the phone's share or view screen. */
     public static void billPdf(final Context ctx, final String invoiceId, final String number, final boolean share) {
+        pdf(ctx, "/pos/invoices/" + invoiceId + "/pdf", "bill_" + number, "Bill " + number, share);
+    }
+
+    /** The ERP's receipt for an instalment of dairy savings. */
+    public static void dairyReceipt(Context ctx, String receiptNo, boolean share) {
+        pdf(ctx, "/dairy/receipts/" + ErpApi.q(receiptNo) + "/pdf", "receipt_" + receiptNo, "Receipt " + receiptNo, share);
+    }
+
+    private static void pdf(final Context ctx, final String path, final String fileName, final String title, final boolean share) {
         final Erp erp = Erp.get(ctx);
         final Context app = ctx.getApplicationContext();
-        Toast.makeText(app, "Getting the bill…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(app, "Getting " + title + "…", Toast.LENGTH_SHORT).show();
         erp.run(() -> {
-            byte[] pdf = erp.api.getBytes("/pos/invoices/" + invoiceId + "/pdf");
-            File f = new File(app.getCacheDir(), "bill_" + number.replaceAll("[^A-Za-z0-9-]", "_") + ".pdf");
+            byte[] pdf = erp.api.getBytes(path);
+            File f = new File(app.getCacheDir(), fileName.replaceAll("[^A-Za-z0-9_-]", "_") + ".pdf");
             try (FileOutputStream out = new FileOutputStream(f)) {
                 out.write(pdf);
             }
@@ -78,7 +88,7 @@ public final class Sharing {
                 }
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
-                    ctx.startActivity(Intent.createChooser(i, "Bill " + number));
+                    ctx.startActivity(Intent.createChooser(i, title));
                 } catch (ActivityNotFoundException e) {
                     Toast.makeText(app, "No app on this phone opens PDF files", Toast.LENGTH_LONG).show();
                 }

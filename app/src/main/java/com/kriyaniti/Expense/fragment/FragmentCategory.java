@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,18 +17,21 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.erp.Json;
 import com.kriyaniti.Expense.model.Category;
 import com.kriyaniti.Expense.utils.ListScreen;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-/** The ERP's categories with their sub-categories underneath. Owners and admins can add and rename. */
+/** The ERP's categories with their sub-categories underneath. Owners and admins can add and rename; pictures are chosen in the ERP's web panel. */
 public class FragmentCategory extends Fragment implements Erp.SyncListener {
 
     public interface OnSaved { void saved(Category category); }
@@ -44,7 +48,10 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
         ListScreen.setUp(root, list);
         View add = root.findViewById(R.id.fab_add);
         add.setVisibility(erp.session.isOwnerOrAdmin() ? View.VISIBLE : View.GONE);
-        add.setOnClickListener(v -> askName(this, "New category", null, null, c -> refresh(getView())));
+        add.setOnClickListener(v -> askName(this, "New category", null, null, c -> {
+            refresh(getView());
+            Toast.makeText(requireContext(), "Saved. Tick in the ERP, under Categories, where it is offered.", Toast.LENGTH_LONG).show();
+        }));
         refresh(root);
         return root;
     }
@@ -65,6 +72,11 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
      * existing = null → new category, under parentId when given; otherwise renames existing.
      */
     public static void askName(final Fragment screen, String title, @Nullable final String parentId, @Nullable final Category existing, final OnSaved onSaved) {
+        askName(screen, title, parentId, existing, null, onSaved);
+    }
+
+    /** place: where a new one is offered, such as SILVER-LADIES. When the ERP has one of this name already, it is offered there too. */
+    public static void askName(final Fragment screen, String title, @Nullable final String parentId, @Nullable final Category existing, @Nullable final String place, final OnSaved onSaved) {
         final Erp erp = Erp.get(screen.requireContext());
         int pad = (int) (20 * screen.getResources().getDisplayMetrics().density);
         FrameLayout box = new FrameLayout(screen.requireContext());
@@ -84,8 +96,11 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
             v.setEnabled(false);
             erp.run(() -> {
                 if (existing != null) return erp.api.patch("/categories/" + existing.erp_id, Json.obj("name", typed));
-                if (parentId != null) return erp.api.post("/subcategories", Json.obj("name", typed, "categoryId", parentId));
-                return erp.api.post("/categories", Json.obj("name", typed));
+                JSONObject body = Json.obj("name", typed);
+                if (place != null) Json.put(body, "places", new JSONArray(Collections.singletonList(place)));
+                if (parentId == null) return erp.api.post("/categories", body);
+                Json.put(body, "categoryId", parentId);
+                return erp.api.post("/subcategories", body);
             }, new Erp.Callback<JSONObject>() {
                 @Override
                 public void onDone(JSONObject saved) {
@@ -128,6 +143,7 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
             int pad = (int) (10 * getResources().getDisplayMetrics().density);
             h.layout.setPadding(top ? pad : pad * 3, pad, pad, pad);
             h.name.setText(c.name);
+            Glide.with(h.image).load(c.img_url).placeholder(R.drawable.sample_image).error(R.drawable.sample_image).into(h.image);
             h.count.setText(c.item_count == 1 ? "1 item" : c.item_count + " items");
             h.add.setVisibility(top && owner ? View.VISIBLE : View.GONE);
             h.edit.setVisibility(owner ? View.VISIBLE : View.GONE);
@@ -142,6 +158,7 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
     private static class RowHolder extends RecyclerView.ViewHolder {
         final View layout, add, edit;
         final TextView name, count;
+        final ImageView image;
 
         RowHolder(@NonNull View v) {
             super(v);
@@ -150,6 +167,7 @@ public class FragmentCategory extends Fragment implements Erp.SyncListener {
             edit = v.findViewById(R.id.category_edit);
             name = v.findViewById(R.id.category_name);
             count = v.findViewById(R.id.category_count);
+            image = v.findViewById(R.id.category_image);
         }
     }
 

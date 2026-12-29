@@ -33,6 +33,7 @@ public class VendorSpinner {
     private final Erp erp;
     private final List<JSONObject> vendors = new ArrayList<>();
     private String chosen;
+    private boolean loaded;
 
     public VendorSpinner(Fragment screen, Spinner view, @Nullable String chosen) {
         this.screen = screen;
@@ -45,6 +46,12 @@ public class VendorSpinner {
     /** Id of the supplier in the ERP, or null. */
     @Nullable
     public String chosen() { return chosen; }
+
+    /** Chooses one without a tap: the vendor of the last item. */
+    public void choose(@Nullable String vendorId) {
+        chosen = vendorId;
+        if (loaded) show();
+    }
 
     /** "Ramesh Jewels (9822222222)" */
     public static String label(JSONObject vendor) {
@@ -61,6 +68,7 @@ public class VendorSpinner {
                 if (!screen.isAdded()) return;
                 vendors.clear();
                 for (JSONObject v : found) if (v.optBoolean("active", true) || Json.str(v, "_id", "").equals(chosen)) vendors.add(v);
+                loaded = true;
                 show();
             }
 

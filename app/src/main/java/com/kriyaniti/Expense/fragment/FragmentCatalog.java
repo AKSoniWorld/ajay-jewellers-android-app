@@ -30,21 +30,23 @@ import java.util.List;
 /** One category: its sub-categories and the items in none of them, or all its items when the switch is on. One sub-category: its items. */
 public class FragmentCatalog extends Fragment implements Erp.SyncListener {
 
-    private static final String CATEGORY = "category", SUB_CATEGORY = "sub_category", METAL = "metal";
+    private static final String CATEGORY = "category", SUB_CATEGORY = "sub_category", METAL = "metal", GROUP = "group";
 
     private DatabaseHelper db;
     private Category category, subCategory;
-    private String metal;
+    private String metal, group;
     private boolean showItems;
     private RecyclerView list;
     private QuickAddItemHelper addHelper;
 
-    public static FragmentCatalog newInstance(Category category, @Nullable Category subCategory, String metal) {
+    /** group: only what is for ladies, gents and so on; null = all. */
+    public static FragmentCatalog newInstance(Category category, @Nullable Category subCategory, String metal, @Nullable String group) {
         FragmentCatalog f = new FragmentCatalog();
         Bundle args = new Bundle();
         args.putSerializable(CATEGORY, category);
         args.putSerializable(SUB_CATEGORY, subCategory);
         args.putString(METAL, metal);
+        args.putString(GROUP, group);
         f.setArguments(args);
         return f;
     }
@@ -56,6 +58,7 @@ public class FragmentCatalog extends Fragment implements Erp.SyncListener {
         category = (Category) args.getSerializable(CATEGORY);
         subCategory = (Category) args.getSerializable(SUB_CATEGORY);
         metal = args.getString(METAL, "GOLD");
+        group = args.getString(GROUP);
     }
 
     @Nullable
@@ -85,7 +88,7 @@ public class FragmentCatalog extends Fragment implements Erp.SyncListener {
         add.setVisibility(Erp.get(requireContext()).session.isOwnerOrAdmin() ? View.VISIBLE : View.GONE);   // staff may not add items in the ERP
         add.setOnClickListener(v -> {
             addHelper = new QuickAddItemHelper(this, () -> refresh(getView()));
-            addHelper.showAdd(category.erp_id, subCategory == null ? null : subCategory.erp_id, metal);
+            addHelper.showAdd(category.erp_id, subCategory == null ? null : subCategory.erp_id, metal, group);
         });
         refresh(root);
         return root;
@@ -95,10 +98,10 @@ public class FragmentCatalog extends Fragment implements Erp.SyncListener {
         if (root == null || !isAdded()) return;
         List<CatalogMixedAdapter.CatalogEntry> entries = new ArrayList<>();
         if (subCategory == null && !showItems) {
-            for (Category s : db.getSubCategoriesWithItems(category.erp_id, metal)) entries.add(CatalogMixedAdapter.CatalogEntry.subCategory(s));
-            for (Item i : db.getItemsWithoutSubCategory(category.erp_id, metal)) entries.add(CatalogMixedAdapter.CatalogEntry.item(i));
+            for (Category s : db.getSubCategoriesOf(category.erp_id, metal, group)) entries.add(CatalogMixedAdapter.CatalogEntry.subCategory(s));
+            for (Item i : db.getItemsWithoutSubCategory(category.erp_id, metal, group)) entries.add(CatalogMixedAdapter.CatalogEntry.item(i));
         } else {
-            ArrayList<Item> items = subCategory != null ? db.getItemsInSubCategory(subCategory.erp_id, metal) : db.getItemsInCategory(category.erp_id, metal);
+            ArrayList<Item> items = subCategory != null ? db.getItemsInSubCategory(subCategory.erp_id, metal, group) : db.getItemsInCategory(category.erp_id, metal, group);
             for (Item i : items) entries.add(CatalogMixedAdapter.CatalogEntry.item(i));
         }
         root.findViewById(R.id.no_item_layout).setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
@@ -107,7 +110,7 @@ public class FragmentCatalog extends Fragment implements Erp.SyncListener {
         CatalogMixedAdapter adapter = new CatalogMixedAdapter(requireContext(), entries);
         adapter.setOnCatalogClickListener(new CatalogMixedAdapter.OnCatalogClickListener() {
             @Override
-            public void onSubCategoryClick(Category s) { open(newInstance(category, s, metal)); }
+            public void onSubCategoryClick(Category s) { open(newInstance(category, s, metal, group)); }
 
             @Override
             public void onAddToCart(Item item) { CartActions.add(requireContext(), item.erp_id); }

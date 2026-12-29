@@ -28,6 +28,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.Holder
 
     public interface Listener {
         void onCollectDue(Customer customer, long duePaise);
+        void onDairy(Customer customer);
         void onChangeTaxIds(Customer customer, String panNow, String gstinNow);
     }
 
@@ -67,6 +68,8 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.Holder
         final String pan = open ? openPan : null, gstin = openGstin;
         h.pan.setVisibility(pan == null ? View.GONE : View.VISIBLE);
         h.pan.setText(pan == null || (pan.isEmpty() && gstin.isEmpty()) ? R.string.add_pan : R.string.change_pan);
+        h.dairy.setVisibility(open && openPan != null ? View.VISIBLE : View.GONE);
+        h.dairy.setOnClickListener(v -> listener.onDairy(c));
         h.pan.setOnClickListener(v -> listener.onChangeTaxIds(c, pan, gstin));
     }
 
@@ -127,7 +130,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.Holder
         final TextView name, mobile, accountText;
         final ImageButton call, open;
         final View account;
-        final Button collect, pan;
+        final Button collect, dairy, pan;
 
         Holder(@NonNull View v) {
             super(v);
@@ -138,6 +141,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.Holder
             account = v.findViewById(R.id.account_layout);
             accountText = v.findViewById(R.id.account_text);
             collect = v.findViewById(R.id.collect_due);
+            dairy = v.findViewById(R.id.customer_dairy);
             pan = v.findViewById(R.id.customer_pan);
         }
     }

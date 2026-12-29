@@ -111,14 +111,14 @@ public class Erp {
     public void signIn(String url, String mobile, String password) throws IOException, ErpException {
         String base = cleanUrl(url), oldBase = session.baseUrl(), oldUser = session.userId(), waitingUser = db.waitingUserId();
         if (waitingUser != null && !base.equals(oldBase) && !oldBase.isEmpty())
-            throw new ErpException(400, "Bills on this phone are still waiting for " + oldBase + ". Sign in there first.", null);
+            throw new ErpException(400, "Bills or instalments on this phone are still waiting for " + oldBase + ". Sign in there first.", null);
         session.setBaseUrl(base);
         try {
             org.json.JSONObject me = api.login(mobile, password);
             String id = Json.str(me, "id");
             if (waitingUser != null && !waitingUser.equals(id)) {
                 api.logout();
-                throw new ErpException(400, "Bills made by another user are still on this phone. That user must sign in and send them first.", null);
+                throw new ErpException(400, "Bills or instalments of another user are still on this phone. That user must sign in and send them first.", null);
             }
             if (!base.equals(oldBase) || !String.valueOf(id).equals(oldUser)) {
                 db.clearErpCopy(false);
@@ -179,20 +179,36 @@ public class Erp {
     // ------------------------------------------------------------------ billing
 
     public void submit(final Sale sale, final Callback<Billing.Result> callback) {
+        inTurn(() -> {
+            Billing.Result r = Billing.submit(api, db, sale);
+            offline = r.outcome == Billing.Outcome.QUEUED;
+            return r;
+        }, callback);
+    }
+
+    /** Takes an instalment of dairy savings. */
+    public void collect(final Instalment instalment, final Callback<Instalment.Result> callback) {
+        inTurn(() -> {
+            Instalment.Result r = Instalment.submit(api, db, instalment);
+            offline = r.outcome == Billing.Outcome.QUEUED;
+            return r;
+        }, callback);
+    }
+
+    private <T> void inTurn(final Task<T> task, final Callback<T> callback) {
         billsInLine.incrementAndGet();
         stopSync();
         run(() -> {
             turn.lock();
             try {
-                return Billing.submit(api, db, sale);
+                return task.run();
             } finally {
                 billsInLine.decrementAndGet();
                 turn.unlock();
             }
-        }, new Callback<Billing.Result>() {
+        }, new Callback<T>() {
             @Override
-            public void onDone(Billing.Result r) {
-                offline = r.outcome == Billing.Outcome.QUEUED;
+            public void onDone(T r) {
                 callback.onDone(r);
                 notifyListeners();
                 if (!offline) syncNow();
@@ -280,8 +296,8 @@ public class Erp {
         else if (session.lastSyncAt() > 0)
             b.append("Synced ").append(when(session.lastSyncAt()));
         else b.append("Not synced yet");
-        if (waiting > 0) b.append(" · ").append(waiting).append(waiting == 1 ? " bill waiting" : " bills waiting");
-        if (problems > 0) b.append(" · ").append(problems).append(problems == 1 ? " bill needs attention" : " bills need attention");
+        if (waiting > 0) b.append(" · ").append(waiting).append(" waiting to be sent");
+        if (problems > 0) b.append(" · ").append(problems).append(problems == 1 ? " needs attention" : " need attention");
         return b.toString();
     }
 

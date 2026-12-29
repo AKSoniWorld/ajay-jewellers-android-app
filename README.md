@@ -11,10 +11,14 @@ Stock, rates, customers and invoice numbers are the ERP's own. The app reaches t
 
 To try it against an ERP on a computer in the shop, use a **debug** build and an address like `http://192.168.1.10:3000` (sign-in page → *Change*). Release builds accept https only.
 
+Version 3.10 and later need the ERP with product groups and the standard making charge (page *Making charge* in its menu). Update the ERP first, then all phones: an older app would show items with the standard making charge without any. Version 3.11 (dairy savings) needs nothing more from the ERP than 3.10.
+
 ## What each role can do (decided by the ERP)
 | | Staff | Owner | Admin |
 |---|---|---|---|
 | Browse, share, scan, bill, collect due | ✓ | ✓ | ✓ |
+| Take dairy instalments, use dairy savings on a bill | ✓ | ✓ | ✓ |
+| Start a dairy scheme | | ✓ | ✓ |
 | Sell on credit, returns, add or edit items and categories | | ✓ | ✓ |
 | Give a discount above the staff limit | | ✓ | ✓ |
 | Set the branch's UPI ID | | ✓ | ✓ |
@@ -38,9 +42,29 @@ To try it against an ERP on a computer in the shop, use a **debug** build and an
 - **Item not in the system** (Sell screen; everybody who may bill, with and without internet): name, metal, karat or purity, weight, making, stone value, pieces and HUID are typed once. The ERP records the piece by itself when the bill is finished. Until then it can be changed by tapping its line.
 - **Photos on the invoice**: the ERP prints the main photo of each item on A4 and A5 invoices. Tap the photo in the list on the Sell screen to take another one for that bill only; this needs internet. *Print the photos on the invoice* on the bill switches them off, and the phone remembers the choice.
 - **Return items** (Bills, tap a bill; owner and admin, needs internet): choose the pieces that came back, and their HUID when only some came back. The ERP works out the value from the bill. What is still unpaid of that bill comes off the due first; the rest is paid back or kept as advance. Old gold stays with the shop, its value is part of the amount. If the answer of the ERP is lost, open the bill and tap Return items again: it is never recorded twice.
-- Dairy, advance, gold entitlement, metal account and loyalty points on a bill, a rate typed for one bill, suppliers, purchases and loans are only in the ERP.
+- Advance, gold entitlement, metal account and loyalty points on a bill, a rate typed for one bill, suppliers, purchases and loans are only in the ERP.
+
+## Dairy savings
+Menu → **Dairy savings**, or a customer's account under Customers. The rules are the ERP's own (`erp/Dairy.java` follows its `dairy.engine.ts`).
+- **List**: the schemes of the phone's branch, with search by name, mobile and scheme number. They are on the phone, so the list works without internet. *Due* is the number the ERP shows as *Missed*: instalments that should have been paid by now, with the month of the start.
+- **Collect**: one or more instalments at once, by cash, UPI (with the QR), card or bank. The receipt can be shared as the ERP's PDF or printed on the small printer. Payments and the balance history are on the scheme's page.
+- **Without internet** an instalment is kept on the phone with a provisional number (`OFF-…`), like a bill, and sent later for the time it was taken. It is listed under Bills until then and never recorded twice. If the ERP refuses it, for example because the rest was paid at the till meanwhile, it stays under Bills with the reason.
+- An instalment is taken at the scheme's own branch only. The savings can be used on a bill at every branch.
+- **On a bill**: once the customer is known, his schemes with money are shown. Enter an amount or tap *Use all*, at most 3 schemes on a bill. Using a bonus scheme before it is complete cancels its bonus, so a box has to be ticked. Works without internet too; the amount is then reserved on this phone.
+- **New scheme** (+, owner and admin, needs internet): customer, monthly amount, 6, 11 or 12 months, bonus and first day. If the answer of the ERP is lost, tap + again: it is never made twice.
+- Only in the ERP's web panel: converting savings to gold and correcting a balance.
+
+## Categories
+Metal → group (Ladies, Gents, Bachha, Others) → category → sub-category (design), as in the ERP. Where a category is offered, its pictures and its code are set in the ERP's web panel under **Categories**; nothing of it is built into the app. It arrives with the next sync (pull down to sync at once).
+- The start page shows what is offered for the chosen metal and group, also while it has no items, and any other category that has such items.
+- The picture is the one chosen in the ERP for that place, for example another ring for gents than for ladies. Without one it is the photo of the newest item.
+- The second row (All, Ladies, Gents, Bachha, Others) offers what there is. Items that belong to no group yet are always shown inside their category.
 
 ## Items
+**New item**: photo and gross weight are all that has to be entered each time. Metal, group, category, design, karat or purity, vendor and the custom making charge are filled in from the last item (of the same category, when the form is opened there). *Recent* has the latest kinds of items as buttons. **Save and add next** keeps the form open for the next item of the same kind and shows the code of the one that was saved. Never filled in: photo, weights, HUID, stone value, pieces, description. Size, stone weight, handmade or machine-made go into the description, under *More details*.
+**Product code**: given by the ERP, for example `SIL-LAD-PAY-0001`. Old codes such as `G-000001` stay valid.
+**Making charge**: without the tick *Custom making charge* the branch's standard one counts (ERP: Money → Making charge). With the tick the item has its own.
+
 Pieces: 1 if left empty (or one for each HUID typed). The sub-category is optional; an item without one is listed beside the sub-categories. Tick *This item has a HUID* to type its HUID numbers. When an item is changed, **Add pieces** adds stock at the phone's branch, with their HUIDs. A HUID for a piece that is in stock already: leave *Add pieces* empty and type only the number. If the answer of the ERP is lost, press Save again: nothing is added twice.
 
 **Vendor** (optional): who made or supplied the item, for quality questions later. It is chosen from the ERP's suppliers, or added in the form with a name and mobile number. Owners and the admin see it on the item's page; sales staff do not. The list of vendors needs internet.
