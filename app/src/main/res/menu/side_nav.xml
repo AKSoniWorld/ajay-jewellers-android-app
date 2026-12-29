@@ -2,50 +2,68 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_today_price"
+        android:orderInCategory="1"
         android:icon="@drawable/currency_rupee"
         android:title="@string/nav_price" />
     <item
         android:id="@+id/nav_customer"
+        android:orderInCategory="2"
         android:icon="@drawable/customer"
         android:title="@string/nav_customer" />
     <item
         android:id="@+id/nav_dairy"
+        android:orderInCategory="3"
         android:icon="@drawable/savings"
         android:title="@string/nav_dairy" />
     <item
         android:id="@+id/nav_entry"
+        android:orderInCategory="4"
         android:icon="@drawable/entry"
         android:title="@string/nav_entry" />
     <item
         android:id="@+id/nav_category"
+        android:orderInCategory="5"
         android:icon="@drawable/book_icon"
         android:title="@string/nav_category" />
+    <!-- Below it, in the order from 11 on, Dashboard adds the screens of the ERP (erp/ErpScreens.java) -->
+    <item
+        android:id="@+id/nav_advanced"
+        android:orderInCategory="10"
+        android:icon="@drawable/ic_advanced"
+        android:title="@string/nav_advanced" />
     <item
         android:id="@+id/nav_qrcode"
+        android:orderInCategory="200"
         android:icon="@drawable/qrcode_icon"
         android:title="@string/nav_qrcode" />
     <item
         android:id="@+id/nav_set_upi"
+        android:orderInCategory="201"
         android:icon="@drawable/upi_pay"
         android:title="@string/nav_set_upi" />
     <item
         android:id="@+id/nav_printer"
+        android:orderInCategory="202"
         android:icon="@drawable/entry"
         android:title="@string/nav_printer" />
     <item
         android:id="@+id/nav_sync"
+        android:orderInCategory="203"
         android:icon="@drawable/cloud_download"
         android:title="@string/nav_sync" />
     <item
         android:id="@+id/nav_branch"
+        android:orderInCategory="204"
         android:icon="@drawable/location"
         android:title="@string/nav_branch" />
     <item
         android:id="@+id/nav_share"
+        android:orderInCategory="205"
         android:icon="@drawable/share_icon"
         android:title="@string/nav_share" />
     <item
         android:id="@+id/nav_logout"
+        android:orderInCategory="206"
         android:icon="@drawable/ic_close"
         android:title="@string/nav_logout" />
 </menu>

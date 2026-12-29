@@ -110,6 +110,7 @@ public class Erp {
     /** Blocking. Signs in and prepares the phone for this user. */
     public void signIn(String url, String mobile, String password) throws IOException, ErpException {
         String base = cleanUrl(url), oldBase = session.baseUrl(), oldUser = session.userId(), waitingUser = db.waitingUserId();
+        if (waitingUser == null && session.pagesWaiting() > 0) waitingUser = oldUser;             // entries made on the ERP's pages under Advanced
         if (waitingUser != null && !base.equals(oldBase) && !oldBase.isEmpty())
             throw new ErpException(400, "Bills or instalments on this phone are still waiting for " + oldBase + ". Sign in there first.", null);
         session.setBaseUrl(base);
@@ -142,10 +143,11 @@ public class Erp {
 
     /** Refused while bills are waiting, because they can only be sent by the user who made them. */
     public boolean canSignOut() {
-        return db.waitingUserId() == null;
+        return db.waitingUserId() == null && session.pagesWaiting() == 0;
     }
 
     public void signOut() {
+        if (session.pagesUsed()) forgetPages();
         workers.execute(() -> {
             String refresh;
             stopSync();
@@ -162,6 +164,16 @@ public class Erp {
         });
     }
 
+    /** What the ERP's pages keep on the phone (choices, never a sign-in). Only on the screen's thread. */
+    private void forgetPages() {
+        try {
+            android.webkit.WebStorage.getInstance().deleteAllData();
+            session.setPagesUsed(false);
+        } catch (RuntimeException e) {
+            android.util.Log.e("Erp", "The pages' own data could not be removed", e);       // the part of Android that shows web pages is being updated
+        }
+    }
+
     /**
      * The ERP ended this sign-in (user switched off, or away too long): its customers and stock do not stay readable on the phone.
      * The cart and bills that are still waiting stay. Signing in downloads the rest again.
@@ -174,6 +186,15 @@ public class Erp {
         } finally {
             turn.unlock();
         }
+    }
+
+    /** A page of the ERP inside the app needs a new access token. The answer is what the page understands, see {@link ErpPages#renew}. */
+    public void renewForPage(final String rejected, final Callback<String> callback) {
+        run(() -> {
+            String answer = ErpPages.renew(api, rejected);
+            forgetCopyIfSignedOut();
+            return answer;
+        }, callback);
     }
 
     // ------------------------------------------------------------------ billing
@@ -298,6 +319,7 @@ public class Erp {
         else b.append("Not synced yet");
         if (waiting > 0) b.append(" · ").append(waiting).append(" waiting to be sent");
         if (problems > 0) b.append(" · ").append(problems).append(problems == 1 ? " needs attention" : " need attention");
+        if (session.pagesWaiting() > 0) b.append(" · ").append(session.pagesWaiting()).append(" made under Advanced not confirmed yet, tap to send");
         return b.toString();
     }
 
@@ -309,6 +331,6 @@ public class Erp {
     }
 
     public boolean statusIsWarning() {
-        return syncError != null || offline || !hasNetwork() || db.countProblems() > 0;
+        return syncError != null || offline || !hasNetwork() || db.countProblems() > 0 || session.pagesWaiting() > 0;
     }
 }

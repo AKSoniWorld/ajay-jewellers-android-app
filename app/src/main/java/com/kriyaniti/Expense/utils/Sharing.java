@@ -76,22 +76,7 @@ public final class Sharing {
         }, new Erp.Callback<File>() {
             @Override
             public void onDone(File f) {
-                Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
-                Intent i;
-                if (share) {
-                    i = new Intent(Intent.ACTION_SEND);
-                    i.setType("application/pdf");
-                    i.putExtra(Intent.EXTRA_STREAM, uri);
-                } else {
-                    i = new Intent(Intent.ACTION_VIEW);
-                    i.setDataAndType(uri, "application/pdf");
-                }
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try {
-                    ctx.startActivity(Intent.createChooser(i, title));
-                } catch (ActivityNotFoundException e) {
-                    Toast.makeText(app, "No app on this phone opens PDF files", Toast.LENGTH_LONG).show();
-                }
+                file(ctx, f, "application/pdf", title, null, share);
             }
 
             @Override
@@ -99,5 +84,26 @@ public final class Sharing {
                 Toast.makeText(app, message, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    /** Opens a file of the app's cache with another app, or offers it to WhatsApp, mail, Drive and so on. text goes with it, or null. */
+    public static void file(Context ctx, File f, String type, String title, String text, boolean share) {
+        Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+        Intent i;
+        if (share) {
+            i = new Intent(Intent.ACTION_SEND);
+            i.setType(type);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        } else {
+            i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, type);
+        }
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            ctx.startActivity(Intent.createChooser(i, title));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(ctx, "No app on this phone opens this file", Toast.LENGTH_LONG).show();
+        }
     }
 }

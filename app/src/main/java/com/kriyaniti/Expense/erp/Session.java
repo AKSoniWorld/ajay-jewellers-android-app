@@ -77,6 +77,12 @@ public class Session implements TokenStore {
     /** Same as the ERP's rule for product.write, inventory.write, invoice.void and selling on credit. The ERP checks again. */
     public boolean isOwnerOrAdmin() { return !"STAFF".equals(role()); }
 
+    /** The branches of this user; an admin may have none here and works in all of them. */
+    public String[] branchIds() {
+        String ids = p.getString("branch_ids", "");
+        return ids.isEmpty() ? new String[0] : ids.split(",");
+    }
+
     public String lastMobile() { return p.getString("last_mobile", ""); }
     public void setLastMobile(String mobile) { p.edit().putString("last_mobile", mobile).apply(); }
 
@@ -214,6 +220,16 @@ public class Session implements TokenStore {
     public List<OldRates.Rate> oldRates(java.util.Collection<String> grades) {
         return OldRates.find(branchRates(), erpNow(), grades);
     }
+
+    // ---- pages of the ERP inside the app (menu, Advanced) ----
+
+    /** Entries made there that the ERP has not confirmed yet. They are kept by the page, which sends them when it is open. */
+    public int pagesWaiting() { return p.getInt("pages_waiting", 0); }
+    public void setPagesWaiting(int n) { p.edit().putInt("pages_waiting", n).apply(); }
+
+    /** Whether such a page was opened on this phone, so there may be something of it to remove. */
+    public boolean pagesUsed() { return p.getBoolean("pages_used", false); }
+    public void setPagesUsed(boolean used) { p.edit().putBoolean("pages_used", used).apply(); }
 
     // ---- printer ----
 

@@ -180,6 +180,30 @@
     <string name="nav_printer">Choose printer</string>
     <string name="nav_sync">Sync now</string>
     <string name="nav_branch">Change branch</string>
+    <string name="nav_advanced">Advanced</string>
+
+    /* Pages of the ERP inside the app (menu, Advanced) */
+    <string name="page_back">Back</string>
+    <string name="page_refresh">Load again</string>
+    <string name="page_again">Try again</string>
+    <string name="page_offline">Cannot reach the ERP. Check the internet connection.</string>
+    <string name="page_needs_internet">The screens under Advanced need internet. Sell, Items, Bills and Dairy savings also work without it.</string>
+    <string name="page_server_down">The ERP server is not answering right now. Wait a minute and try again.</string>
+    <string name="page_old_erp">The ERP on the server is older than this app. Put the newest ERP on the server, then open this screen again.</string>
+    <string name="page_not_safe">The connection to the ERP is not safe, so nothing was opened. Check the date and time of this phone first.</string>
+    <string name="page_no_webview">This phone cannot show this screen right now. Update "Android System WebView" and "Chrome" in the Play Store, then try again.</string>
+    <string name="page_old_webview">This screen did not start. Update "Android System WebView" and "Chrome" in the Play Store, then try again.</string>
+    <string name="page_closed">Android closed this screen because the phone ran out of memory. Open it again.</string>
+    <string name="page_waiting_title">Not confirmed yet</string>
+    <string name="page_waiting">The ERP has not confirmed everything you entered here. Stay for a moment so that it can be sent. If you leave, it is kept and sent when you open a screen under Advanced again.</string>
+    <string name="page_waiting_sign_out">Something entered under Advanced has not been confirmed by the ERP yet. Open it once with internet, so that it is sent. Then you can log out.</string>
+    <string name="page_show">Open it</string>
+    <string name="page_stay">Stay</string>
+    <string name="page_leave">Leave</string>
+    <string name="page_no_file">The file could not be saved on this phone</string>
+    <string name="page_no_print">This phone cannot print</string>
+    <string name="page_no_app">No app on this phone can open this</string>
+    <string name="page_no_camera">Allow the camera for this app in the phone\'s settings</string>
 
     <string name="metal_gold">Gold</string>
     <string name="metal_silver">Silver</string>
@@ -229,6 +253,15 @@
     <string name="scheme_payments">Payments</string>
     <string name="scheme_history">Balance history</string>
     <string name="scheme_missing">This scheme is not on this phone yet. Pull down on the dairy list to sync.</string>
+    <string name="customer_search">Name or mobile number</string>
+    <string name="customer_add">+ Add new customer</string>
+    <string name="customer_add_title">Add customer</string>
+    <string name="customer_change">Change</string>
+    <string name="customer_full_name">Name</string>
+    <string name="customer_mobile_number">Mobile number</string>
+    <string name="customer_address">Address (optional)</string>
+    <string name="customer_remarks">Remarks (optional)</string>
+    <string name="save_customer">Save</string>
     <string name="new_scheme">New dairy scheme</string>
     <string name="scheme_monthly">Monthly amount (₹)</string>
     <string name="scheme_months">Months</string>

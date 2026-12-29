@@ -24,30 +24,99 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <AutoCompleteTextView
-                android:id="@+id/scheme_mobile"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:hint="@string/customer_mobile"
-                android:inputType="phone"
-                android:maxLines="1" />
-
-            <EditText
-                android:id="@+id/scheme_name"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:hint="@string/customer_name"
-                android:inputType="textPersonName|textCapWords"
-                android:maxLength="80"
-                android:maxLines="1" />
-
             <TextView
-                android:id="@+id/scheme_customer_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/bill_customer_title"
                 android:textColor="@color/grey_60"
                 android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/customer_find_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <EditText
+                    android:id="@+id/customer_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="@string/customer_search"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text|textNoSuggestions"
+                    android:maxLength="80"
+                    android:maxLines="1"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:id="@+id/customer_results"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/customer_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/grey_60"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/customer_add"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/customer_add"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/customer_chosen_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@color/grey_5"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/customer_chosen_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/customer_chosen_details"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/grey_60"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/customer_change"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/customer_change"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"

@@ -47,6 +47,10 @@
         <activity
             android:name="com.kriyaniti.Expense.activity.Dashboard"
             android:windowSoftInputMode="adjustPan" />
+        <activity
+            android:name="com.kriyaniti.Expense.activity.ErpPageActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name="com.kriyaniti.Expense.activity.ImageEditorActivity" />
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"

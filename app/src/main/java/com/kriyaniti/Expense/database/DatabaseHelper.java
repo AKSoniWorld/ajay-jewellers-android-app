@@ -517,13 +517,13 @@ public class DatabaseHelper extends SQLiteOpenHelper implements Store {
         if (Json.str(scheme, "_id") != null) saveScheme(getWritableDatabase(), scheme);
     }
 
-    /** A customer who was made a moment ago; the next download brings all details. One that is here already stays as it is. */
-    public void saveNewCustomer(String erpId, String name, String mobile) {
+    /** A customer who was added or found in the ERP a moment ago; the next download brings all details. One that is here already stays as it is. */
+    public void saveNewCustomer(Customer c) {
         ContentValues v = new ContentValues();
-        v.put("erp_id", erpId);
-        v.put("name", name);
-        v.put("mobile", mobile);
-        v.put("address", "");
+        v.put("erp_id", c.erp_id);
+        v.put("name", c.name);
+        v.put("mobile", c.mobile);
+        v.put("address", text(c.address));
         getWritableDatabase().insertWithOnConflict("customers", null, v, SQLiteDatabase.CONFLICT_IGNORE);
     }
 

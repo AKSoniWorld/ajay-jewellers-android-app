@@ -7,6 +7,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.LeadingMarginSpan;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
@@ -25,6 +29,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
+import com.kriyaniti.Expense.erp.ErpScreens;
 import com.kriyaniti.Expense.erp.Session;
 import com.kriyaniti.Expense.fragment.FragmentBills;
 import com.kriyaniti.Expense.fragment.FragmentCategory;
@@ -46,7 +51,13 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
 
     private static final long SYNC_EVERY_MS = 60_000;
 
+    /** Rows of the menu that are added here: the groups under "Advanced" and, from SCREEN + group * 100 on, the ERP screens in each. */
+    private static final int GROUP = 5000, SCREEN = 6000;
+
     private DrawerLayout drawerLayout;
+    private Menu menu;
+    private boolean advancedOpen;
+    private int openGroup = -1;
     private TextView title, syncStatus, rateNotice;
     private Erp erp;
     private boolean choosingBranch;
@@ -76,7 +87,10 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
         drawerLayout = findViewById(R.id.side_drawer);
         title = findViewById(R.id.status_bar_text);
         syncStatus = findViewById(R.id.sync_status);
-        syncStatus.setOnClickListener(v -> erp.syncNow());
+        syncStatus.setOnClickListener(v -> {
+            erp.syncNow();
+            if (erp.session.pagesWaiting() > 0) openPagesWaiting();
+        });
         rateNotice = findViewById(R.id.rate_notice);
         rateNotice.setOnClickListener(v -> RateNotice.open(this, erp));
 
@@ -101,7 +115,61 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
         Session.Branch b = erp.session.branch();
         if (name != null) name.setText(erp.session.userName());
         if (branch != null) branch.setText(b == null ? "" : b.name);
-        side.getMenu().findItem(R.id.nav_set_upi).setVisible(erp.session.isOwnerOrAdmin());
+        menu = side.getMenu();
+        menu.findItem(R.id.nav_set_upi).setVisible(erp.session.isOwnerOrAdmin());
+        addAdvanced();
+    }
+
+    // ------------------------------------------------------------------ "Advanced": the other screens of the ERP
+
+    private void addAdvanced() {
+        int order = menu.findItem(R.id.nav_advanced).getOrder(), indent = Math.round(16 * getResources().getDisplayMetrics().density);
+        for (int g = 0; g < ErpScreens.GROUPS.length; g++) {
+            List<ErpScreens.Screen> screens = ErpScreens.of(g, erp.session.role());
+            if (screens.isEmpty()) continue;
+            menu.add(Menu.NONE, GROUP + g, ++order, ErpScreens.GROUPS[g]);
+            for (int n = 0; n < screens.size(); n++) {
+                SpannableString name = new SpannableString(screens.get(n).title);
+                name.setSpan(new LeadingMarginSpan.Standard(indent), 0, name.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                menu.add(Menu.NONE, SCREEN + g * 100 + n, ++order, name);
+            }
+        }
+        menu.add(Menu.NONE, Menu.NONE, 1000, "").setEnabled(false);          // room for the shop's name below the last row
+        showAdvanced();
+    }
+
+    /** One group is open at a time, so the menu stays short. */
+    private void showAdvanced() {
+        menu.findItem(R.id.nav_advanced).setTitle(getString(R.string.nav_advanced) + (advancedOpen ? "  ▴" : "  ▾"));
+        for (int g = 0; g < ErpScreens.GROUPS.length; g++) {
+            MenuItem group = menu.findItem(GROUP + g);
+            if (group == null) continue;
+            boolean open = advancedOpen && openGroup == g;
+            group.setIcon(open ? R.drawable.down_arrow_icon : R.drawable.ic_arrow_right);
+            group.setVisible(advancedOpen);
+            for (int n = 0; menu.findItem(SCREEN + g * 100 + n) != null; n++) menu.findItem(SCREEN + g * 100 + n).setVisible(open);
+        }
+    }
+
+    /** true when the row belongs to "Advanced". The menu stays open while its groups are opened and closed. */
+    private boolean onAdvanced(int id) {
+        if (id == R.id.nav_advanced) {
+            advancedOpen = !advancedOpen;
+            openGroup = -1;
+        } else if (id >= GROUP && id < GROUP + ErpScreens.GROUPS.length) {
+            openGroup = openGroup == id - GROUP ? -1 : id - GROUP;
+        } else if (id >= SCREEN && id < SCREEN + ErpScreens.GROUPS.length * 100) {
+            ErpScreens.Screen s = ErpScreens.of((id - SCREEN) / 100, erp.session.role()).get((id - SCREEN) % 100);
+            drawerLayout.closeDrawer(GravityCompat.START);
+            ErpPageActivity.open(this, s.path, s.title);
+            return true;
+        } else return false;
+        showAdvanced();
+        return true;
+    }
+
+    private void openPagesWaiting() {
+        ErpPageActivity.open(this, "/sync", getString(R.string.page_waiting_title));
     }
 
     private void askPermissions() {
@@ -199,6 +267,7 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+        if (onAdvanced(id)) return true;
         if (id == R.id.nav_today_price) new RatesDialog(this).show();
         else if (id == R.id.nav_customer) show(new FragmentCustomer(), getString(R.string.nav_customer));
         else if (id == R.id.nav_dairy) show(new FragmentDairy(), getString(R.string.nav_dairy));
@@ -221,6 +290,12 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
     }
 
     private void signOut() {
+        if (erp.session.pagesWaiting() > 0) {
+            new AlertDialog.Builder(this).setTitle(R.string.page_waiting_title).setMessage(R.string.page_waiting_sign_out)
+                    .setPositiveButton(R.string.page_show, (d, i) -> openPagesWaiting())
+                    .setNegativeButton(R.string.cancel, null).show();
+            return;
+        }
         if (!erp.canSignOut()) {
             DialogUtils.showMessageDialog(this, "Bills or instalments are still on this phone",
                     "Open Bills and finish the waiting ones first. They can only be sent while you are signed in.", R.string.ok, 0);

@@ -28,6 +28,7 @@
                 android:id="@+id/footer"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
+                android:background="@color/background"
                 android:gravity="center"
                 android:textStyle="bold"
                 android:text="@string/company_tag" />

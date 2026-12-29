@@ -13,10 +13,8 @@ import com.kriyaniti.Expense.utils.ListScreen;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Who a bill or a dairy scheme is for: the mobile number, with suggestions from this phone's copy of the ERP, and the name. */
+/** Who a bill is for: the mobile number, with suggestions from this phone's copy of the ERP, and the name. */
 final class CustomerBox {
-
-    private static final String MOBILE = "[6-9]\\d{9}";
 
     private final Erp erp;
     private final AutoCompleteTextView mobileView;
@@ -49,10 +47,10 @@ final class CustomerBox {
 
     private void lookUp(String typed) {
         String mobile = typed.trim();
-        Customer before = known, now = mobile.matches(MOBILE) ? erp.db.getCustomerByMobile(mobile) : null;
+        Customer before = known, now = mobile.matches(CustomerPicker.MOBILE) ? erp.db.getCustomerByMobile(mobile) : null;
         if (now != null) nameView.setText(now.name);
         else if (before != null) nameView.setText("");
-        note.setText(now != null ? whenKnown : mobile.matches(MOBILE) ? whenNew : "");
+        note.setText(now != null ? whenKnown : mobile.matches(CustomerPicker.MOBILE) ? whenNew : "");
         known = now;
         nameView.setEnabled(now == null);                        // names are corrected in the ERP, not here
         if (before == null ? now != null : now == null || !before.erp_id.equals(now.erp_id)) onChange.run();
@@ -67,7 +65,7 @@ final class CustomerBox {
 
     /** What is missing, or null. */
     String problem() {
-        if (!mobile().matches(MOBILE)) return "Enter the customer's 10-digit mobile number";
+        if (!mobile().matches(CustomerPicker.MOBILE)) return "Enter the customer's 10-digit mobile number";
         return name().length() < 2 ? "Enter the customer's name" : null;
     }
 }

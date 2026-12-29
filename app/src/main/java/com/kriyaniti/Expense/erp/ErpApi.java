@@ -1,5 +1,7 @@
 package com.kriyaniti.Expense.erp;
 
+import com.kriyaniti.Expense.model.Customer;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -121,6 +123,31 @@ public class ErpApi {
         }
     }
 
+    /** A valid access token, for a page of the ERP that is shown inside the app. rejected = the one the ERP has just refused, or null. */
+    public String accessToken(String rejected) throws IOException, ErpException {
+        return freshAccessToken(rejected);
+    }
+
+    /** Whether the ERP on the server is new enough to show its pages inside the app. An older one answers with its start page instead. */
+    public boolean hasPagesForTheApp() throws IOException {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(tokens.baseUrl() + "/in-app.json").openConnection();
+            c.setConnectTimeout(10_000);
+            c.setReadTimeout(15_000);
+            c.setUseCaches(false);
+            int status = c.getResponseCode();
+            if (status >= 500) throw new IOException("status " + status);        // being restarted
+            return status == 200 && new JSONObject(new String(readAll(c.getInputStream()), UTF8)).optInt("pagesForTheApp") > 0;
+        } catch (JSONException e) {
+            return false;
+        } catch (IOException e) {
+            throw new OfflineException(e);
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
     // ------------------------------------------------------------------ generic calls
 
     public JSONObject get(String path) throws IOException, ErpException {
@@ -182,6 +209,37 @@ public class ErpApi {
     /** Sends bills made earlier. Sending the same bill twice is safe: the ERP recognises its clientUuid. */
     public JSONArray pushSales(String deviceId, JSONArray ops) throws IOException, ErpException {
         return Json.arr(post("/sync/push", Json.obj("deviceId", deviceId, "ops", ops)), "results");
+    }
+
+    /** Customers of the ERP whose name or mobile number has this text in it. */
+    public List<Customer> findCustomers(String text, int limit) throws IOException, ErpException {
+        JSONArray found = Json.arr(get("/customers?limit=" + limit + "&q=" + q(text)), "items");
+        List<Customer> out = new ArrayList<>();
+        for (int i = 0; i < found.length(); i++) if (found.optJSONObject(i) != null) out.add(customer(found.optJSONObject(i)));
+        return out;
+    }
+
+    /** null: the ERP has nobody with this number. */
+    public Customer customerByMobile(String mobile) throws IOException, ErpException {
+        for (Customer c : findCustomers(mobile, 20)) if (mobile.equals(c.mobile)) return c;
+        return null;
+    }
+
+    /** Status 409: the mobile number belongs to a customer already. address and remarks may be empty. */
+    public Customer createCustomer(String name, String mobile, String address, String remarks) throws IOException, ErpException {
+        JSONObject body = Json.obj("name", name, "mobile", mobile);
+        if (!address.isEmpty()) Json.put(body, "address", address);
+        if (!remarks.isEmpty()) Json.put(body, "remarks", remarks);
+        return customer(post("/customers", body));
+    }
+
+    private static Customer customer(JSONObject o) {
+        Customer c = new Customer();
+        c.erp_id = Json.str(o, "_id");
+        c.name = Json.str(o, "name", "");
+        c.mobile = Json.str(o, "mobile", "");
+        c.address = Json.str(o, "address", "");
+        return c;
     }
 
     /** The customer with this mobile, created when new. Returns its id. pan is optional; one that the ERP already has is never changed here. */

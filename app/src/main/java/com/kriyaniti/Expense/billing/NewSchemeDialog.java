@@ -4,7 +4,6 @@ import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.view.View;
-import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -42,7 +41,7 @@ public final class NewSchemeDialog {
     private final OnCreated onCreated;
 
     private Dialog dialog;
-    private CustomerBox customer;
+    private CustomerPicker customer;
     private EditText monthly;
     private ChoiceRow months, bonus;
     private Button start, create, cancel;
@@ -83,9 +82,6 @@ public final class NewSchemeDialog {
     private void show(Customer forWhom) {
         dialog = DialogUtils.createDialog(ctx, R.layout.new_scheme_dialog);
         dialog.setCanceledOnTouchOutside(false);
-        AutoCompleteTextView mobile = dialog.findViewById(R.id.scheme_mobile);
-        customer = new CustomerBox(ctx, mobile, dialog.findViewById(R.id.scheme_name), dialog.findViewById(R.id.scheme_customer_note),
-                "Existing customer", "New customer: will be saved in the ERP with this scheme", () -> error.setText(""));
         monthly = dialog.findViewById(R.id.scheme_monthly);
         start = dialog.findViewById(R.id.scheme_start);
         total = dialog.findViewById(R.id.scheme_total);
@@ -93,13 +89,14 @@ public final class NewSchemeDialog {
         create = dialog.findViewById(R.id.scheme_create);
         cancel = dialog.findViewById(R.id.scheme_cancel);
         progress = dialog.findViewById(R.id.scheme_progress);
+        customer = new CustomerPicker(ctx, dialog, () -> error.setText(""));
+        if (forWhom != null) customer.choose(forWhom);
         months = new ChoiceRow(dialog.findViewById(R.id.scheme_months), MONTHS, v -> showTotal());
         bonus = new ChoiceRow(dialog.findViewById(R.id.scheme_bonus), BONUS, v -> showTotal());
         months.set("11");
         bonus.set("1");
         day = new GregorianCalendar(TimeZone.getTimeZone("Asia/Kolkata"));
         day.setTimeInMillis(erp.session.erpNow());
-        if (forWhom != null) mobile.setText(forWhom.mobile);
         ListScreen.onType(monthly, text -> showTotal());
         start.setOnClickListener(v -> new DatePickerDialog(ctx, (view, y, m, d) -> {
             day.set(y, m, d);
@@ -125,21 +122,16 @@ public final class NewSchemeDialog {
 
     private void save() {
         if (busy) return;
-        String missing = customer.problem();
+        final Customer who = customer.chosen();
+        String missing = who == null ? "Choose the customer, or add a new one" : null;
         final long amount = monthlyPaise();
         if (missing == null && (amount < Dairy.LEAST_MONTHLY || amount % 100 != 0)) missing = "The monthly amount must be in whole rupees, at least " + Money.inr(Dairy.LEAST_MONTHLY);
         if (missing != null) { error.setText(missing); return; }
         final Session.Branch branch = erp.session.branch();
-        final Customer known = customer.known();
-        final String name = customer.name(), mobile = customer.mobile();
         final String startDay = String.format(Locale.US, "%1$tY-%1$tm-%1$td", day);
         final int n = Integer.parseInt(months.value()), extra = Integer.parseInt(bonus.value());
         setBusy(true);
-        erp.run(() -> {
-            String id = known != null ? known.erp_id : erp.api.ensureCustomer(name, mobile, null);
-            if (known == null) erp.db.saveNewCustomer(id, name, mobile);
-            return new NewScheme(id, name, branch.id, startDay, amount, n, extra).send(erp.api, erp.db);
-        }, new Erp.Callback<JSONObject>() {
+        erp.run(() -> new NewScheme(who.erp_id, who.name, branch.id, startDay, amount, n, extra).send(erp.api, erp.db), new Erp.Callback<JSONObject>() {
             @Override
             public void onDone(JSONObject scheme) {
                 setBusy(false);

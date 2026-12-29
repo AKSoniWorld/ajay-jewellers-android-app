@@ -11,7 +11,7 @@ Stock, rates, customers and invoice numbers are the ERP's own. The app reaches t
 
 To try it against an ERP on a computer in the shop, use a **debug** build and an address like `http://192.168.1.10:3000` (sign-in page → *Change*). Release builds accept https only.
 
-Version 3.10 and later need the ERP with product groups and the standard making charge (page *Making charge* in its menu). Update the ERP first, then all phones: an older app would show items with the standard making charge without any. Version 3.11 (dairy savings) needs nothing more from the ERP than 3.10.
+Version 3.10 and later need the ERP with product groups and the standard making charge (page *Making charge* in its menu). Update the ERP first, then all phones: an older app would show items with the standard making charge without any. Version 3.11 (dairy savings) needs nothing more from the ERP than 3.10. **Advanced** (3.13) needs an ERP with `/in-app.json`; with an older one the rest of the app works as before and these screens say that the ERP has to be updated.
 
 ## What each role can do (decided by the ERP)
 | | Staff | Owner | Admin |
@@ -42,7 +42,7 @@ Version 3.10 and later need the ERP with product groups and the standard making 
 - **Item not in the system** (Sell screen; everybody who may bill, with and without internet): name, metal, karat or purity, weight, making, stone value, pieces and HUID are typed once. The ERP records the piece by itself when the bill is finished. Until then it can be changed by tapping its line.
 - **Photos on the invoice**: the ERP prints the main photo of each item on A4 and A5 invoices. Tap the photo in the list on the Sell screen to take another one for that bill only; this needs internet. *Print the photos on the invoice* on the bill switches them off, and the phone remembers the choice.
 - **Return items** (Bills, tap a bill; owner and admin, needs internet): choose the pieces that came back, and their HUID when only some came back. The ERP works out the value from the bill. What is still unpaid of that bill comes off the due first; the rest is paid back or kept as advance. Old gold stays with the shop, its value is part of the amount. If the answer of the ERP is lost, open the bill and tap Return items again: it is never recorded twice.
-- Advance, gold entitlement, metal account and loyalty points on a bill, a rate typed for one bill, suppliers, purchases and loans are only in the ERP.
+- Advance, gold entitlement, metal account and loyalty points on a bill, a rate typed for one bill, suppliers, purchases and loans: menu → **Advanced**.
 
 ## Dairy savings
 Menu → **Dairy savings**, or a customer's account under Customers. The rules are the ERP's own (`erp/Dairy.java` follows its `dairy.engine.ts`).
@@ -51,11 +51,20 @@ Menu → **Dairy savings**, or a customer's account under Customers. The rules a
 - **Without internet** an instalment is kept on the phone with a provisional number (`OFF-…`), like a bill, and sent later for the time it was taken. It is listed under Bills until then and never recorded twice. If the ERP refuses it, for example because the rest was paid at the till meanwhile, it stays under Bills with the reason.
 - An instalment is taken at the scheme's own branch only. The savings can be used on a bill at every branch.
 - **On a bill**: once the customer is known, his schemes with money are shown. Enter an amount or tap *Use all*, at most 3 schemes on a bill. Using a bonus scheme before it is complete cancels its bonus, so a box has to be ticked. Works without internet too; the amount is then reserved on this phone.
-- **New scheme** (+, owner and admin, needs internet): customer, monthly amount, 6, 11 or 12 months, bonus and first day. If the answer of the ERP is lost, tap + again: it is never made twice.
-- Only in the ERP's web panel: converting savings to gold and correcting a balance.
+- **New scheme** (+, owner and admin, needs internet): search the customer by name or mobile, or tap *Add new customer* (name, mobile, address, remarks; saved in the ERP at once). Then monthly amount, 6, 11 or 12 months, bonus and first day. If the answer of the ERP is lost, tap + again: it is never made twice.
+- Converting savings to gold and correcting a balance: menu → Advanced → Dairy with all options.
+
+## Advanced: all other features of the ERP
+Menu → **Advanced** opens four groups, one at a time: *Sell and customers*, *Stock*, *Money and reports*, *Admin and settings*. Each row opens the ERP's own page inside the app (`ErpPageActivity`), so the rules are always the ERP's. Staff, owner and admin see the rows their role allows (`erp/ErpScreens.java`, which follows `lib/nav.ts` in the ERP).
+- These pages need internet. The app's own screens (Sell, Items, Bills, Customers, Dairy savings) stay as they are and also work without it.
+- The page uses the app's sign-in and the phone's branch. It never gets the refresh code, and a page of another website gets nothing.
+- PDFs open in the phone's PDF app, *Send* and *Download* open the share list, tags use Android's print screen, photos come from the camera or the gallery.
+- Back closes an open window first, then goes one page back, then returns to the app.
+- If a payment or bill made there was not confirmed by the ERP, the line at the top of the start page says so. A tap opens and sends it. Nobody can log out before that.
+- The page shows with Android's own web view. On a very old phone it has to be updated in the Play Store ("Android System WebView").
 
 ## Categories
-Metal → group (Ladies, Gents, Bachha, Others) → category → sub-category (design), as in the ERP. Where a category is offered, its pictures and its code are set in the ERP's web panel under **Categories**; nothing of it is built into the app. It arrives with the next sync (pull down to sync at once).
+Metal → group (Ladies, Gents, Bachha, Others) → category → sub-category (design), as in the ERP. Where a category is offered, its pictures and its code are set in the ERP under **Categories** (also menu → Advanced → Stock); nothing of it is built into the app. It arrives with the next sync (pull down to sync at once).
 - The start page shows what is offered for the chosen metal and group, also while it has no items, and any other category that has such items.
 - The picture is the one chosen in the ERP for that place, for example another ring for gents than for ladies. Without one it is the photo of the newest item.
 - The second row (All, Ladies, Gents, Bachha, Others) offers what there is. Items that belong to no group yet are always shown inside their category.
@@ -82,5 +91,5 @@ The app targets Android 16 (API 36). `ShopApp` keeps screens clear of the status
 Versions up to 2.7 stored everything in `brand_outlet.db` on the phone and in Firebase. Version 3 does not read or delete either of them. Old number-only QR tags are not recognised; print new tags.
 
 ## Code
-`erp/` ERP connection, pricing, billing, returns, sync · `billing/` cart and bill screens · `database/` this phone's copy of the ERP and bills waiting to be sent · `fragment/`, `adapter/` screens.
+`erp/` ERP connection, pricing, billing, returns, sync · `billing/` cart and bill screens · `database/` this phone's copy of the ERP and bills waiting to be sent · `fragment/`, `adapter/` screens · `activity/ErpPageActivity` pages of the ERP.
 `./gradlew testDebugUnitTest` checks that prices match the ERP's.
