@@ -1,0 +1,95 @@
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/ic_foreground.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/ic_launcher_background.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/ic_launcher_foreground.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/ic_sort.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/picture_as_csv.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/drawable/picture_as_pdf.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_dashboard.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_login.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_main.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_onboarding.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_passcode.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/activity_registration.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/download_sheet.xml" value="0.17447916666666666" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/fragment_contact_us.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/fragment_home_dashboard.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/fragment_transaction_dashboard.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/item_onboarding.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/send_transaction_summary.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/sheet_list.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/layout/sidebar_header.xml" value="0.17527173913043478" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/menu/bottom_nav.xml" value="0.17552083333333332" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/menu/side_nav.xml" value="0.17552083333333332" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.131" />
+        <entry key="..\:/Projects/kriyaniti_Expense/app/src/main/res/xml/provider_paths.xml" value="0.1" />
+        <entry key="..\:/Users/hp'/.gradle/caches/transforms-2/files-2.1/396e7ddea1addefd32f4f3d87ec48909/appcompat-1.1.0/res/layout/support_simple_spinner_dropdown_item.xml" value="0.12447916666666667" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/download_icon.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/filter.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/filter_icon.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/high_to_low_date.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/ic_sort_green.xml" value="0.157" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/large_amount.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/less_amount_24.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/low_to_high_date.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/sort.xml" value="0.1175" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-v21/tag_icon_green.xml" value="0.157" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-xxhdpi/ic_arrow_right.xml" value="0.1" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable-xxhdpi/ic_close.xml" value="0.1" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/drawable/ic_sort.xml" value="0.157" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_dashboard.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_formdashboard.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_login.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_onboarding.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_otp.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_recreate_passcode.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_register_passcode.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_registration.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_transaction_alert.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_transaction_chat.xml" value="0.1" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/activity_transaction_list.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/bottom_sheet_credit_dialog.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/bottom_sheet_debit_dialog.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/contact_row.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/dialog_warning.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/fragment_edit_formdashboard.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/fragment_home_dashboard.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/fragment_transaction_dashboard.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/ic_sort_green.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/item_onboarding.xml" value="0.17527173913043478" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/send_transaction_summary.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/sheet_list.xml" value="0.14130434782608695" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/transaction_chat_row.xml" value="0.1" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/layout/transaction_row.xml" value="0.22" />
+        <entry key="..\:/android_project/kriyaniti_khatabook/app/src/main/res/menu/side_nav.xml" value="0.17552083333333332" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable-v21/baseline_local_offer_20.xml" value="0.1815" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable-v21/ic_create.xml" value="0.1685" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable-v24/ic_create.xml" value="0.1685" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable-xhdpi/ic_people_outline.xml" value="0.1685" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable/add-48px.xml" value="0.1685" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable/btn_rounded_green_300.xml" value="0.1815" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable/btn_rounded_red.xml" value="0.1815" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable/ic_cloud_off.xml" value="0.1815" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/drawable/ic_sort.xml" value="0.1815" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/activity_dashboard.xml" value="0.18432971014492755" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/activity_transaction_chat.xml" value="0.22826086956521738" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/bottom_sheet_debit_dialog.xml" value="0.21197916666666666" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/contact_row.xml" value="0.22826086956521738" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/dialog_warning.xml" value="0.21197916666666666" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/fragment_customer_dashboard.xml" value="0.22826086956521738" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/fragment_home_dashboard.xml" value="0.22826086956521738" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/transaction_chat_row.xml" value="0.10572916666666667" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/layout/transaction_row.xml" value="0.2" />
+        <entry key="..\:/project/kriyaniti_khatabook/app/src/main/res/menu/bottom_nav.xml" value="0.25416666666666665" />
+      </map>
+    </option>
+  </component>
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_17" default="true" project-jdk-name="jbr-17" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>

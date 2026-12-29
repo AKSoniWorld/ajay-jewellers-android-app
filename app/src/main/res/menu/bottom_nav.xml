@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/price_scanner"
+        android:title="@string/nav_home"></item>
+    <item
+        android:id="@+id/nav_group"
+        android:icon="@drawable/sales"
+        android:title="@string/nav_sales"></item>
+    <item
+        android:id="@+id/nav_book"
+        android:icon="@drawable/book_icon"
+        android:title="@string/nav_transaction"></item>
+</menu>

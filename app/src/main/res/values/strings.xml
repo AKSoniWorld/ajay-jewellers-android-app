@@ -1,0 +1,266 @@
+<resources>
+    <string name="app_name">Ajay Jewellers</string>
+    <string name="tag_line">Because Quality Matters</string>
+    <string name="app_version">1.0</string>
+    <string name="company_tag">Powered by KriyaNiti</string>
+
+    /* Dialog options */
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes">Yes</string>
+    <string name="paid">Paid</string>
+
+    /* Side Navigation Bar */
+    <string name="nav_qrcode">Show UPI QR</string>
+    <string name="nav_price">Today\'s rate</string>
+    <string name="nav_customer">Customers</string>
+    <string name="nav_entry">Items</string>
+    <string name="nav_category">Categories</string>
+    <string name="nav_subcategory">Sub-category</string>
+    <string name="nav_brand">Brand</string>
+    <string name="nav_size">Size</string>
+    <string name="nav_purchase">Purchase Date</string>
+    <string name="nav_vendor">Vendor</string>
+    <string name="upload">Upload</string>
+    <string name="nav_share">Share our catalogue</string>
+    <string name="nav_logout">Log Out</string>
+
+    /* Bottom Navigation Bar */
+    <string name="nav_home">Home</string>
+    <string name="nav_sales">Sell</string>
+    <string name="nav_transaction">Bills</string>
+
+    /* Common Values */
+    <string name="redirecticon">Redirect Circle Icon</string>
+    <string name="rightarrow">Right Arrow Icon</string>
+
+    /* Home Dashboad */
+    <string name="homedashboardstatusbar">Home</string>
+    <string name="homedashboardparagraph1">Net Balance</string>
+    <string name="netbalance">-17000</string>
+    <string name="debitbalance">-34000</string>
+    <string name="debitbalancetext">Debit</string>
+    <string name="creditbalance">+17000</string>
+    <string name="creditbalancetext">Credit</string>
+    <string name="homedashboardparagraph2">Till Last Transaction</string>
+    <string name="homedashboardparagraph3">All Transactions</string>
+    <string name="homedashboardparagraph4">SEE ALL</string>
+
+    /* Qr Code */
+    <string name="qrdashboardstatusbar">QR Code</string>
+
+    /* Data Entry */
+    <string name="item">Products</string>
+
+    /* Brand Entry */
+    <string name="brand">Brands</string>
+
+    /* Vendor Entry */
+    <string name="vendor">Vendors</string>
+
+    /* Size Entry */
+    <string name="sizes">Sizes</string>
+
+    /* Category */
+    <string name="category">Categories</string>
+    <string name="subcategory">Sub-categories</string>
+
+    /* Purchase dates */
+    <string name="purchases">Purchase dates</string>
+
+    /* Temp String */
+    <string name="transaction_tag">tags</string>
+
+    /* filteration process */
+    <string name="filter">Filter</string>
+    <string name="sort">Sort</string>
+
+    /* Gold and Silver */
+    <string name="gold">gold</string>
+    <string name="silver">silver</string>
+
+    /* item bottom sheet */
+    <string name="item_id">Item ID</string>
+    <string name="item_name">Name</string>
+    <string name="item_purity">Purity</string>
+    <string name="item_category">Category</string>
+    <string name="item_subcategory">Sub-category (optional)</string>
+    <string name="item_metal_type">Metal Type</string>
+    <string name="item_quality">Quality</string>
+    <string name="item_quality_example">Best</string>
+    <string name="item_purchase_date">Purchase Date</string>
+    <string name="item_base_price">Base Price</string>
+    <string name="item_weight">Weight</string>
+    <string name="item_vendor">Vendor (optional)</string>
+    <string name="new_vendor">New vendor</string>
+    <string name="item_desc">Description</string>
+    <string name="item_details">Item Details</string>
+    <string name="save_item">Save</string>
+    <string name="return_item">Return</string>
+    <string name="update_item">Update</string>
+    <string name="done">Done</string>
+    <string name="item_deletion_title">Deletion Confirmation</string>
+    <string name="item_deletion_desc">Do we you want to delete this item?</string>
+    <string name="item_sell">Proceed for billing</string>
+
+    /* brand bottom sheet */
+    <string name="brand_name">Brand Name</string>
+    <string name="brand_img">Brand Image URL</string>
+    <string name="save_brand">Save</string>
+
+    <string name="brand_deletion_title">Deletion Confirmation</string>
+    <string name="brand_deletion_desc">Do we you want to delete this brand?</string>
+
+    /* vendor bottom sheet */
+    <string name="vendor_name">Name of the vendor</string>
+    <string name="vendor_mobile">Mobile (optional)</string>
+    <string name="vendor_address">Vendor Address</string>
+    <string name="vendor_location">Vendor Location</string>
+    <string name="save_vendor">Save</string>
+
+    <string name="vendor_edit_title">Edit Confirmation</string>
+    <string name="vendor_edit_desc">Do we you want to edit this vendor?</string>
+
+    /* category bottom sheet */
+    <string name="category_name">Category Name</string>
+    <string name="category_img_url">Category Image URL</string>
+    <string name="category_material_type">Material Type</string>
+    <string name="save_category">Save</string>
+    <string name="sub_category_name">Sub-category Name</string>
+    <string name="sub_category_img_url">Sub-category Image URL</string>
+    <string name="select_category">Select Category</string>
+
+    <string name="category_deletion_title">Deletion Confirmation</string>
+    <string name="category_deletion_desc">Do we you want to delete this category?</string>
+
+    /* purchase date bottom sheet */
+    <string name="purchase_date">Purchase Date</string>
+    <string name="purchase_value">Purchase Value</string>
+    <string name="purchase_date_vendor_name">Vendor Name</string>
+    <string name="save_purchase_date">Save</string>
+
+    <string name="purchase_date_deletion_title">Deletion Confirmation</string>
+    <string name="purchase_date_deletion_desc">Do we you want to delete this purchase date?</string>
+
+    /* size bottom sheet */
+    <string name="size">Size</string>
+    <string name="save_size">Save</string>
+    <string name="size_deletion_title">Deletion Confirmation</string>
+    <string name="size_deletion_desc">Do we you want to delete this purchase date?</string>
+
+    /* size bottom customer */
+    <string name="total_cost">Total Cost</string>
+    <string name="total_return">Total Return Amount</string>
+    <string name="customer_name">Customer Name</string>
+    <string name="customer_mobile">Customer Mobile No.</string>
+    <string name="payment_type">Payment Mode</string>
+
+    /* upi sheet */
+    <string name="upi_id">UPI ID</string>
+
+    /* Temp String */
+    <string name="other_category">Other</string>
+    <string name="scan_to_pay">!!! Please Scan to Pay !!!</string>
+
+    <string name="item_list">Items List :</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    /* ERP connection */
+    <!-- The shop\'s ERP. The sign-in page uses it by itself; another address can still be typed there -->
+    <string name="erp_default_url" translatable="false">https://erp.ajayjewellers.in</string>
+    <string name="login_server_change">ERP: %1$s · Change</string>
+    <string name="login_hint">Sign in with your ERP mobile number and password</string>
+    <string name="login_mobile">Mobile number</string>
+    <string name="login_password">Password</string>
+    <string name="login_server">ERP web address</string>
+    <string name="login_button">Sign in</string>
+    <string name="nav_set_upi">Set UPI ID</string>
+    <string name="nav_printer">Choose printer</string>
+    <string name="nav_sync">Sync now</string>
+    <string name="nav_branch">Change branch</string>
+
+    <string name="metal_gold">Gold</string>
+    <string name="metal_silver">Silver</string>
+    <string name="metal_diamond">Diamond</string>
+
+    /* Lists */
+    <string name="add">Add</string>
+    <string name="back">Back</string>
+    <string name="search_items">Search by name or SKU</string>
+    <string name="search_customers">Search by name or mobile</string>
+    <string name="search_bills">Bill number, customer name or mobile</string>
+    <string name="item_photo">Item photo</string>
+    <string name="print_tag">Print tag</string>
+    <string name="edit_item">Edit item</string>
+    <string name="remove_item">Remove</string>
+    <string name="add_to_cart">Add to cart</string>
+    <string name="add_sub_category">Add sub-category</string>
+    <string name="rename">Rename</string>
+    <string name="call_customer">Call customer</string>
+    <string name="show_account">Show account</string>
+    <string name="collect_due">Collect due</string>
+    <string name="customer_pan">PAN (optional)</string>
+    <string name="add_pan">Add PAN or GSTIN</string>
+    <string name="change_pan">Change PAN or GSTIN</string>
+
+    /* Selling */
+    <string name="search_to_sell">Item name or SKU</string>
+    <string name="scan_tag">Scan tag</string>
+    <string name="cart_empty">Scan a tag or search for an item to start a bill. Tap a photo in the list to take another one for that bill.</string>
+    <string name="new_item">+ Item not in the system</string>
+    <string name="new_item_title">Item not in the system</string>
+    <string name="new_item_note">For a piece that nobody has entered yet. The ERP records it by itself when the bill is finished.</string>
+    <string name="new_item_pieces">Pieces (1 if left empty)</string>
+    <string name="huid_numbers_optional">HUID numbers, one per piece (optional)</string>
+    <string name="put_on_bill">Put on the bill</string>
+    <string name="print_photos">Print the photos on the invoice (A4 and A5)</string>
+    <string name="cart_photo">Photo of the item. Tap to take another one for this bill.</string>
+    <string name="bill_customer_title">Customer</string>
+    <string name="huid_title">Hallmark number (HUID)</string>
+    <string name="bill_type_title">Bill type</string>
+    <string name="bill_with_gst">GST bill</string>
+    <string name="bill_without_gst">Without GST</string>
+    <string name="old_metal_title">Old gold / silver</string>
+    <string name="add_old_metal">Add old gold / silver</string>
+    <string name="discount_rupees">Discount (₹)</string>
+    <string name="bill_payment_title">Payment received</string>
+    <string name="pay_cash">Cash</string>
+    <string name="pay_upi">UPI</string>
+    <string name="pay_card">Card</string>
+    <string name="pay_bank">Bank / cheque</string>
+    <string name="pay_bank_ref">Cheque or transfer number (optional)</string>
+    <string name="show_upi_qr">Show UPI QR</string>
+    <string name="leave_as_due">Leave the balance as due</string>
+    <string name="finish_bill">Finish bill</string>
+
+    /* Returning items of a bill */
+    <string name="return_note">The items go back into this branch\'s stock. Their value comes from this bill, with its rate, discount and GST.</string>
+    <string name="return_what">What came back?</string>
+    <string name="return_everything">Everything came back</string>
+    <string name="return_due">Take off what the customer owes (₹)</string>
+    <string name="return_advance">Keep as advance for the next bill (₹)</string>
+    <string name="return_pay_back">Pay back now</string>
+    <string name="return_reason">Reason, e.g. broken clasp</string>
+    <string name="return_save">Take the items back</string>
+    <string name="return_fewer">One less</string>
+    <string name="return_more">One more</string>
+
+    /* Add or edit an item */
+    <string name="add_photo">Add photo</string>
+    <string name="main_photo">Main</string>
+    <string name="karat_label">Karat</string>
+    <string name="purity_percent">Purity (%)</string>
+    <string name="gross_weight">Gross weight (g)</string>
+    <string name="net_weight">Net weight (g), empty = same as gross</string>
+    <string name="making_type">Making charge</string>
+    <string name="making_value">Making amount (leave empty if none)</string>
+    <string name="stone_value">Stone / diamond value (₹)</string>
+    <string name="opening_pieces">Pieces in stock (1 if left empty)</string>
+    <string name="add_pieces">Add pieces</string>
+    <string name="short_name">Short name for the tag (optional)</string>
+    <string name="hsn_code">HSN code (empty = 7113)</string>
+    <string name="huid_compulsory">This item has a HUID. It is then sold only with the HUID of the piece.</string>
+    <string name="huid_numbers">HUID numbers, one per piece (space or comma between them)</string>
+
+</resources>

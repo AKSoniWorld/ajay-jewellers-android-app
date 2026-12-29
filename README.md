@@ -1,0 +1,62 @@
+# Ajay Jewellers – Android app
+
+The phone side of the Ajay ERP (`ajay-erp`): catalogue, WhatsApp sharing, QR scanning, adding items with photos, and billing.
+Stock, rates, customers and invoice numbers are the ERP's own. The app reaches them through the ERP's API (`/api/v1`), never the database directly.
+
+## Before the first run
+1. Use the ERP's `Claude-code` branch with the phone app changes added (`docs/SYNC_PROTOCOL.md` there has a section "The Android phone app"), and put it online with **https** before giving out the app: an ERP without these changes refuses returns of single items, payments by bank or cheque, GSTIN, the UPI ID and photo changes, and bills made offline with a cheque. Version 3.7 also needs the ERP's v8 changes for new items, items without a sub-category, photos on a bill and items that are not in the system. Version 3.8 needs the ERP's v9 changes for the vendor of an item. Such bills show as "Refused by the ERP" and can be sent again after the update. **Update the ERP first, then the phones.**
+2. The shop's ERP, `https://erp.ajayjewellers.in`, is built in (`app/src/main/res/values/strings.xml` → `erp_default_url`). Staff type only mobile number and password. *Change* at the bottom of the sign-in page shows the address, for a test copy for example.
+3. Build in Android Studio Narwhal (2025.1.1) or newer; accept its offer to download Android SDK 36. Gradle 8.13 and the build plugin 8.11.1 come by themselves. No `google-services.json` is needed any more.
+4. Sign in with the mobile number and password of an ERP user. Give each person their own ERP user.
+
+To try it against an ERP on a computer in the shop, use a **debug** build and an address like `http://192.168.1.10:3000` (sign-in page → *Change*). Release builds accept https only.
+
+## What each role can do (decided by the ERP)
+| | Staff | Owner | Admin |
+|---|---|---|---|
+| Browse, share, scan, bill, collect due | ✓ | ✓ | ✓ |
+| Sell on credit, returns, add or edit items and categories | | ✓ | ✓ |
+| Give a discount above the staff limit | | ✓ | ✓ |
+| Set the branch's UPI ID | | ✓ | ✓ |
+| Confirm "same rate today" | | own rate | head office's rate |
+| Change the branch's own selling rates | | ✓ | |
+| Change head office's selling rates and the rates for buying old gold and silver | | | ✓ |
+
+## Billing
+- With internet, a bill is finished in the ERP at once: stock is checked and the bill number comes back.
+- Without internet, it is saved on the phone with a provisional number (`OFF-…`) and sent when the app is open and the internet works. The same bill can never be recorded twice.
+- If a bill made offline was priced with an old rate, the ERP keeps it under **Sync review**. When the owner has finished it there, the phone hears it with the next sync.
+- **Staff discount limit**: set in the ERP (Money → Staff discount limit) by the admin or the branch owner. The phone gets it with each sync and refuses more, also without internet.
+- **PAN** and **GSTIN** are optional. A PAN can be typed on the bill or under Customers, a GSTIN under Customers only. A PAN typed on a bill never replaces one the ERP already has. The GSTIN is printed on GST bills only, and its check letter is verified before it is saved.
+- **Bank / cheque** is a way of paying for bills, dues and refunds, with an optional number. It works without internet too.
+- **UPI QR**: made from the branch's UPI ID in the ERP with the exact amount. The owner or admin sets the ID (menu, Set UPI ID, or in the ERP). Staff cannot change it. A picture saved by an older version is shown only while the branch has no UPI ID. The app cannot see whether the money arrived.
+- **Today's rate is not set**: a yellow line shows when a selling rate was last set before today. It only reminds; bills can still be made.
+- A due payment that got no clear answer from the ERP stays on the phone. Tapping **Collect due** again sends the same one, and it is never recorded twice.
+- A bill is priced with the branch's own rate where it has one, else head office's.
+- GST bills and bills without GST both work without internet. An unregistered branch can only bill without GST.
+- Items marked "This item has a HUID" ask for the HUID of every piece. The numbers come from the ERP's list for that branch, so it must have been loaded with internet. Numbers that came with a branch transfer are in the list of the new branch.
+- **Item not in the system** (Sell screen; everybody who may bill, with and without internet): name, metal, karat or purity, weight, making, stone value, pieces and HUID are typed once. The ERP records the piece by itself when the bill is finished. Until then it can be changed by tapping its line.
+- **Photos on the invoice**: the ERP prints the main photo of each item on A4 and A5 invoices. Tap the photo in the list on the Sell screen to take another one for that bill only; this needs internet. *Print the photos on the invoice* on the bill switches them off, and the phone remembers the choice.
+- **Return items** (Bills, tap a bill; owner and admin, needs internet): choose the pieces that came back, and their HUID when only some came back. The ERP works out the value from the bill. What is still unpaid of that bill comes off the due first; the rest is paid back or kept as advance. Old gold stays with the shop, its value is part of the amount. If the answer of the ERP is lost, open the bill and tap Return items again: it is never recorded twice.
+- Dairy, advance, gold entitlement, metal account and loyalty points on a bill, a rate typed for one bill, suppliers, purchases and loans are only in the ERP.
+
+## Items
+Pieces: 1 if left empty (or one for each HUID typed). The sub-category is optional; an item without one is listed beside the sub-categories. Tick *This item has a HUID* to type its HUID numbers. When an item is changed, **Add pieces** adds stock at the phone's branch, with their HUIDs. A HUID for a piece that is in stock already: leave *Add pieces* empty and type only the number. If the answer of the ERP is lost, press Save again: nothing is added twice.
+
+**Vendor** (optional): who made or supplied the item, for quality questions later. It is chosen from the ERP's suppliers, or added in the form with a name and mobile number. Owners and the admin see it on the item's page; sales staff do not. The list of vendors needs internet.
+
+## Photos
+In the item form, tap a small photo to make it the main photo, move it or remove it. Changes are saved together with the item.
+
+## Printer
+Tags and receipts go to the paired "Seznik 2 in 1 printer". Another paired printer can be chosen in the menu (Choose printer), with a test print. Tags are sent in the CPCL language, so a printer for tags must understand CPCL.
+
+## Android 16
+The app targets Android 16 (API 36). `ShopApp` keeps screens clear of the status bar and the navigation buttons on Android 15 and newer, and `enableOnBackInvokedCallback="false"` in the manifest keeps the Back button working as before. Look at every screen once on an Android 15 or 16 phone before giving out a new version.
+
+## Old data
+Versions up to 2.7 stored everything in `brand_outlet.db` on the phone and in Firebase. Version 3 does not read or delete either of them. Old number-only QR tags are not recognised; print new tags.
+
+## Code
+`erp/` ERP connection, pricing, billing, returns, sync · `billing/` cart and bill screens · `database/` this phone's copy of the ERP and bills waiting to be sent · `fragment/`, `adapter/` screens.
+`./gradlew testDebugUnitTest` checks that prices match the ERP's.

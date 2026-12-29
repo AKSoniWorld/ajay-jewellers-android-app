@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Pressed state: black background -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/black" />
+            <stroke android:width="2dp" android:color="@android:color/black" />
+            <corners android:radius="180dp" />
+        </shape>
+    </item>
+
+    <!-- Focused state: black background -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/black" />
+            <stroke android:width="2dp" android:color="@android:color/black" />
+            <corners android:radius="180dp" />
+        </shape>
+    </item>
+
+    <!-- Default state: white fill, black border -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white" />
+            <stroke android:width="2dp" android:color="@android:color/black" />
+            <corners android:radius="180dp" />
+        </shape>
+    </item>
+
+</selector>
