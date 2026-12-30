@@ -15,6 +15,7 @@ import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.model.Customer;
 import com.kriyaniti.Expense.utils.ListScreen;
+import com.kriyaniti.Expense.utils.Mobile;
 
 import java.util.List;
 
@@ -24,7 +25,6 @@ import java.util.List;
  */
 final class CustomerPicker {
 
-    static final String MOBILE = "[6-9]\\d{9}";
     private static final int ROWS = 8, LEAST = 2, LEAST_ERP = 3;
     private static final long PAUSE = 350;                      // ms after the last letter before the ERP is asked
 
@@ -80,10 +80,10 @@ final class CustomerPicker {
     // ------------------------------------------------------------------ search
 
     private void find(String typed) {
-        final String text = typed.trim();
+        final String text = Mobile.isNumber(typed) ? Mobile.clean(typed) : typed.trim();       // a number may be pasted with +91 or spaces
         final int mine = ++request;                             // an older answer of the ERP is not wanted any more
         later.removeCallbacksAndMessages(null);
-        add.setText(text.matches(MOBILE) && erp.db.getCustomerByMobile(text) == null ? "+ Add " + text + " as a new customer" : ctx.getString(R.string.customer_add));
+        add.setText(Mobile.ok(text) && erp.db.getCustomerByMobile(text) == null ? "+ Add " + text + " as a new customer" : ctx.getString(R.string.customer_add));
         if (text.length() < LEAST) {
             show(null, "");
             return;
@@ -133,7 +133,7 @@ final class CustomerPicker {
 
     private void addNew() {
         String text = search.getText().toString().trim();
-        boolean number = text.matches("[0-9 +]+");
-        NewCustomerDialog.open(ctx, number ? "" : text, number ? text : "", this::choose);
+        boolean number = Mobile.isNumber(text);
+        NewCustomerDialog.open(ctx, number ? "" : text, number ? Mobile.clean(text) : "", this::choose);
     }
 }

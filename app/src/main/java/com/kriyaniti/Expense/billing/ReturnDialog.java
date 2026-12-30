@@ -85,6 +85,7 @@ public class ReturnDialog {
     }
 
     private void show(JSONObject answer) {
+        if (DialogUtils.isGone(ctx)) return;
         items = ItemReturn.items(answer);
         dialog = DialogUtils.createDialog(ctx, R.layout.return_dialog);
         dialog.setCanceledOnTouchOutside(false);
@@ -298,6 +299,7 @@ public class ReturnDialog {
     }
 
     private void showSaved(JSONObject note) {
+        if (DialogUtils.isGone(ctx)) return;
         final String noteNumber = Json.str(note, "number", ""), noteId = Json.str(note, "_id");
         JSONObject s = note.optJSONObject("settlement");
         StringBuilder b = new StringBuilder(Json.str(note, "savedEarlierAt") != null ? "The ERP already had this return. It was not recorded again.\n\n" : "");

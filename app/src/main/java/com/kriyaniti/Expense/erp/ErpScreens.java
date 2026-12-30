@@ -5,7 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The screens of the ERP that are opened from the menu under "Advanced": all of its web panel, in four groups.
+ * The screens of the ERP that are opened from the menu: custom orders have a row of their own, everything else of its web panel is under
+ * "Advanced", in four groups.
  * Follows the ERP's own menu (apps/web/src/lib/nav.ts) and who may see what there. The ERP checks every step again.
  */
 public final class ErpScreens {
@@ -28,6 +29,9 @@ public final class ErpScreens {
     }
 
     private static final String ALL = "ADMIN OWNER STAFF", OWNER = "ADMIN OWNER", ADMIN = "ADMIN";
+
+    /** Has its own row in the menu (nav_orders), because it is used every day. */
+    public static final Screen ORDERS = new Screen(-1, "/orders", "Custom orders", ALL);
 
     private static final Screen[] SCREENS = {
             new Screen(0, "/pos", "Bill with all options", ALL),
@@ -66,6 +70,9 @@ public final class ErpScreens {
     };
 
     private ErpScreens() {}
+
+    /** What the ERP has to say in /in-app.json before this page can be opened: 1 = it knows the app at all, 2 = it has custom orders. */
+    public static int level(String path) { return path.startsWith(ORDERS.path) ? 2 : 1; }
 
     /** The screens of one group for this role; empty when the role has none there. */
     public static List<Screen> of(int group, String role) {

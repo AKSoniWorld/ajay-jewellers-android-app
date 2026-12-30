@@ -559,6 +559,7 @@ public class BillDialog implements Erp.SyncListener {
     }
 
     private void showSaved(final Sale s, final Billing.Result r) {
+        if (DialogUtils.isGone(ctx)) return;                     // the bill is under Bills
         final boolean done = r.outcome == Billing.Outcome.DONE;
         String title = done ? "Bill " + r.invoiceNumber + " saved" : "Bill saved on this phone";
         String message = "Amount: " + Money.inr(s.totals.finalPayable) + (s.duePaise() > 0 ? "\nDue: " + Money.inr(s.duePaise()) : "")

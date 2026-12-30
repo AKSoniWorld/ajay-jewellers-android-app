@@ -46,6 +46,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.erp.ErpPages;
+import com.kriyaniti.Expense.erp.ErpScreens;
 import com.kriyaniti.Expense.utils.Sharing;
 
 import java.io.File;
@@ -53,7 +54,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
- * A page of the ERP inside the app: everything under "Advanced" in the menu. The page uses the app's sign-in and branch, and hands PDFs,
+ * A page of the ERP inside the app: custom orders and everything under "Advanced" in the menu. The page uses the app's sign-in and branch, and hands PDFs,
  * prints, photos and links to other apps over to the phone. The page's side of this is lib/phone.ts in the ERP: change both together.
  * These pages need internet; the app's own screens do not.
  */
@@ -68,6 +69,7 @@ public class ErpPageActivity extends AppCompatActivity {
     private View progress, message;
     private WebView web, paper;
     private String startUrl;
+    private int level;                                     // how new the ERP has to be for this page
 
     private volatile boolean inside, ready;                // inside: the page shown is the ERP's, only then it is answered. ready: the page has started
     private boolean failed, clearHistory, askedPage;
@@ -91,6 +93,7 @@ public class ErpPageActivity extends AppCompatActivity {
             return;
         }
         startUrl = erp.session.baseUrl() + path;
+        level = ErpScreens.level(path);
         setContentView(R.layout.activity_erp_page);
         frame = findViewById(R.id.page_frame);
         title = findViewById(R.id.page_title);
@@ -114,11 +117,11 @@ public class ErpPageActivity extends AppCompatActivity {
             fail(getString(R.string.page_no_webview));
             return;
         }
-        erp.run(() -> erp.api.hasPagesForTheApp(), new Erp.Callback<Boolean>() {
+        erp.run(() -> erp.api.pagesForTheApp(), new Erp.Callback<Integer>() {
             @Override
-            public void onDone(Boolean newEnough) {
+            public void onDone(Integer has) {
                 if (gone()) return;
-                if (!newEnough) {
+                if (has < level) {
                     fail(getString(R.string.page_old_erp));
                     return;
                 }
@@ -381,9 +384,9 @@ public class ErpPageActivity extends AppCompatActivity {
             photosFor = callback;
             boolean pictures = false;
             for (String type : wanted.getAcceptTypes()) if (type != null && type.startsWith("image")) pictures = true;
-            if (wanted.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick(Intent.ACTION_OPEN_DOCUMENT, pictures, true);   // this way keeps the file names, which say where a picture belongs
-            else if (pictures) cameraOrGallery();
-            else pick(Intent.ACTION_GET_CONTENT, false, false);
+            boolean many = wanted.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+            if (pictures) cameraOrGallery(many);
+            else pick(Intent.ACTION_GET_CONTENT, false, many);
             return true;
         }
 
@@ -418,7 +421,8 @@ public class ErpPageActivity extends AppCompatActivity {
         if (request == REQ_CAMERA_ALLOWED) answerCamera(cameraAllowed());
     }
 
-    private void cameraOrGallery() {
+    /** many: the page takes several pictures at once, for example the sample designs of an order. The camera gives one each time. */
+    private void cameraOrGallery(final boolean many) {
         final BottomSheetDialog sheet = new BottomSheetDialog(this);
         View view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_image_source, null);
         view.findViewById(R.id.option_camera).setOnClickListener(v -> {
@@ -427,7 +431,7 @@ public class ErpPageActivity extends AppCompatActivity {
         });
         view.findViewById(R.id.option_gallery).setOnClickListener(v -> {
             sheet.dismiss();
-            pick(Intent.ACTION_GET_CONTENT, true, false);
+            pick(many ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_GET_CONTENT, true, many);     // this way keeps the file names, which can say where a picture belongs
         });
         sheet.setOnCancelListener(d -> giveFiles(null));
         sheet.setContentView(view);

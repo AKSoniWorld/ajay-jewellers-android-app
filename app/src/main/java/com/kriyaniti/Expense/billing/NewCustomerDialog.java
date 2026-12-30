@@ -13,6 +13,9 @@ import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.erp.ErpException;
 import com.kriyaniti.Expense.model.Customer;
+import com.kriyaniti.Expense.utils.DialogUtils;
+import com.kriyaniti.Expense.utils.ListScreen;
+import com.kriyaniti.Expense.utils.Mobile;
 
 /** Adds a customer to the ERP: name, mobile number, address and remarks, as on its Customers page. Needs internet. */
 public final class NewCustomerDialog {
@@ -44,6 +47,7 @@ public final class NewCustomerDialog {
         error = form.findViewById(R.id.new_customer_error);
         name.setText(nameNow);
         mobile.setText(mobileNow);
+        ListScreen.onType(mobile, typed -> error.setText(Mobile.early(typed)));
         dialog = new AlertDialog.Builder(ctx).setTitle(R.string.customer_add_title).setView(form)
                 .setPositiveButton(R.string.save_customer, null).setNegativeButton(R.string.cancel, null).create();
         dialog.setCanceledOnTouchOutside(false);
@@ -56,10 +60,10 @@ public final class NewCustomerDialog {
 
     private void save() {
         if (busy) return;
-        final String number = text(mobile).replace(" ", "").replaceFirst("^\\+91", "");
+        final String number = Mobile.clean(text(mobile)), wrong = Mobile.problem(number);
         final String who = text(name), where = text(address), remark = text(remarks);
         if (who.length() < 2) { error.setText("Enter the customer's name"); return; }
-        if (!number.matches(CustomerPicker.MOBILE)) { error.setText("Enter the 10-digit mobile number"); return; }
+        if (wrong != null) { error.setText(wrong); return; }
         Customer here = erp.db.getCustomerByMobile(number);
         if (here != null) { alreadyThere(here); return; }
         setBusy(true);
@@ -99,6 +103,7 @@ public final class NewCustomerDialog {
 
     /** A mobile number belongs to one customer. It is also the case when saving worked but its answer got lost. */
     private void alreadyThere(final Customer c) {
+        if (DialogUtils.isGone(ctx)) return;
         error.setText("");
         new AlertDialog.Builder(ctx).setTitle("Already in the ERP").setMessage(c.mobile + " is saved for " + c.name + (c.address == null || c.address.isEmpty() ? "" : ", " + c.address) + ".\n\nUse this customer?")
                 .setPositiveButton("Use " + c.name, (d, w) -> done(c)).setNegativeButton(R.string.cancel, null).show();

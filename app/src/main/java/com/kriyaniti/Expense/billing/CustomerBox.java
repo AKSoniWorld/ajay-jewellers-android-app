@@ -9,6 +9,7 @@ import android.widget.TextView;
 import com.kriyaniti.Expense.erp.Erp;
 import com.kriyaniti.Expense.model.Customer;
 import com.kriyaniti.Expense.utils.ListScreen;
+import com.kriyaniti.Expense.utils.Mobile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,11 +47,11 @@ final class CustomerBox {
     }
 
     private void lookUp(String typed) {
-        String mobile = typed.trim();
-        Customer before = known, now = mobile.matches(CustomerPicker.MOBILE) ? erp.db.getCustomerByMobile(mobile) : null;
+        String mobile = Mobile.clean(typed);
+        Customer before = known, now = Mobile.ok(mobile) ? erp.db.getCustomerByMobile(mobile) : null;
         if (now != null) nameView.setText(now.name);
         else if (before != null) nameView.setText("");
-        note.setText(now != null ? whenKnown : mobile.matches(CustomerPicker.MOBILE) ? whenNew : "");
+        note.setText(now != null ? whenKnown : Mobile.ok(mobile) ? whenNew : Mobile.early(mobile));
         known = now;
         nameView.setEnabled(now == null);                        // names are corrected in the ERP, not here
         if (before == null ? now != null : now == null || !before.erp_id.equals(now.erp_id)) onChange.run();
@@ -59,13 +60,14 @@ final class CustomerBox {
     /** The ERP's customer with this mobile number, or null when this phone does not know him. */
     Customer known() { return known; }
 
-    String mobile() { return mobileView.getText().toString().trim(); }
+    String mobile() { return Mobile.clean(mobileView.getText().toString()); }
 
     String name() { return known != null ? known.name : nameView.getText().toString().trim(); }
 
     /** What is missing, or null. */
     String problem() {
-        if (!mobile().matches(CustomerPicker.MOBILE)) return "Enter the customer's 10-digit mobile number";
+        if (mobile().isEmpty()) return "Enter the customer's mobile number";
+        if (!Mobile.ok(mobile())) return Mobile.problem(mobile());
         return name().length() < 2 ? "Enter the customer's name" : null;
     }
 }

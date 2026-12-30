@@ -128,13 +128,13 @@ public class VendorSpinner {
         final AlertDialog ask = new AlertDialog.Builder(screen.requireContext()).setTitle(R.string.new_vendor).setView(box)
                 .setPositiveButton(R.string.save_item, null).setNegativeButton(R.string.cancel, null).create();
         ask.setOnShowListener(d -> ask.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            final String typed = name.getText().toString().trim(), number = mobile.getText().toString().trim();
+            final String typed = name.getText().toString().trim(), number = Mobile.clean(mobile.getText().toString());
             if (typed.length() < 2) {
                 name.setError("At least 2 letters");
                 return;
             }
-            if (!number.isEmpty() && !number.matches("[6-9]\\d{9}")) {
-                mobile.setError("Enter a 10-digit mobile number, or leave it empty");
+            if (!number.isEmpty() && !Mobile.ok(number)) {
+                mobile.setError(Mobile.problem(number) + ". Or leave it empty.");
                 return;
             }
             v.setEnabled(false);

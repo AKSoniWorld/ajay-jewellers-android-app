@@ -185,6 +185,7 @@ public final class InstalmentDialog {
     }
 
     private void showSaved(final Instalment i, final Instalment.Result r) {
+        if (DialogUtils.isGone(ctx)) return;                     // it is on the scheme's page
         final boolean done = r.outcome == Billing.Outcome.DONE;
         String message = Money.inr(i.amountPaise) + " received" + (i.customerName.isEmpty() ? "" : " from " + i.customerName) + "\n" + i.paidMonths + " of " + i.months + " instalments are paid."
                 + (r.complete ? "\n\nThe scheme is complete." + (r.bonusPaise > 0 ? " The bonus of " + Money.inr(r.bonusPaise) + " has been added to the savings." : "") : "")

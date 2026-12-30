@@ -128,8 +128,8 @@ public class ErpApi {
         return freshAccessToken(rejected);
     }
 
-    /** Whether the ERP on the server is new enough to show its pages inside the app. An older one answers with its start page instead. */
-    public boolean hasPagesForTheApp() throws IOException {
+    /** Which of its pages the ERP on the server can show inside the app: see ErpScreens.level. 0 = it is older than that; it answers with its start page instead. */
+    public int pagesForTheApp() throws IOException {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(tokens.baseUrl() + "/in-app.json").openConnection();
@@ -138,9 +138,9 @@ public class ErpApi {
             c.setUseCaches(false);
             int status = c.getResponseCode();
             if (status >= 500) throw new IOException("status " + status);        // being restarted
-            return status == 200 && new JSONObject(new String(readAll(c.getInputStream()), UTF8)).optInt("pagesForTheApp") > 0;
+            return status == 200 ? new JSONObject(new String(readAll(c.getInputStream()), UTF8)).optInt("pagesForTheApp") : 0;
         } catch (JSONException e) {
-            return false;
+            return 0;
         } catch (IOException e) {
             throw new OfflineException(e);
         } finally {

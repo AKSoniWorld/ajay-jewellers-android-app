@@ -21,6 +21,7 @@
         android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- configChanges: when the phone is turned, or the camera comes back turned, the screen is not made anew. A half-filled bill or item would be gone. -->
     <!-- enableOnBackInvokedCallback: keeps the Back button working as this app handles it (onBackPressed) on Android 16 -->
     <application
         android:name="com.kriyaniti.Expense.ShopApp"
@@ -46,6 +47,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.kriyaniti.Expense.activity.Dashboard"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
             android:windowSoftInputMode="adjustPan" />
         <activity
             android:name="com.kriyaniti.Expense.activity.ErpPageActivity"

@@ -15,6 +15,7 @@
     <string name="nav_price">Today\'s rate</string>
     <string name="nav_customer">Customers</string>
     <string name="nav_entry">Items</string>
+    <string name="nav_orders">Custom orders</string>
     <string name="nav_dairy">Dairy savings</string>
     <string name="nav_category">Categories</string>
     <string name="nav_subcategory">Sub-category</string>
@@ -182,12 +183,12 @@
     <string name="nav_branch">Change branch</string>
     <string name="nav_advanced">Advanced</string>
 
-    /* Pages of the ERP inside the app (menu, Advanced) */
+    /* Pages of the ERP inside the app (menu: Custom orders, Advanced) */
     <string name="page_back">Back</string>
     <string name="page_refresh">Load again</string>
     <string name="page_again">Try again</string>
     <string name="page_offline">Cannot reach the ERP. Check the internet connection.</string>
-    <string name="page_needs_internet">The screens under Advanced need internet. Sell, Items, Bills and Dairy savings also work without it.</string>
+    <string name="page_needs_internet">This screen needs internet. Sell, Items, Bills and Dairy savings also work without it.</string>
     <string name="page_server_down">The ERP server is not answering right now. Wait a minute and try again.</string>
     <string name="page_old_erp">The ERP on the server is older than this app. Put the newest ERP on the server, then open this screen again.</string>
     <string name="page_not_safe">The connection to the ERP is not safe, so nothing was opened. Check the date and time of this phone first.</string>
@@ -195,8 +196,8 @@
     <string name="page_old_webview">This screen did not start. Update "Android System WebView" and "Chrome" in the Play Store, then try again.</string>
     <string name="page_closed">Android closed this screen because the phone ran out of memory. Open it again.</string>
     <string name="page_waiting_title">Not confirmed yet</string>
-    <string name="page_waiting">The ERP has not confirmed everything you entered here. Stay for a moment so that it can be sent. If you leave, it is kept and sent when you open a screen under Advanced again.</string>
-    <string name="page_waiting_sign_out">Something entered under Advanced has not been confirmed by the ERP yet. Open it once with internet, so that it is sent. Then you can log out.</string>
+    <string name="page_waiting">The ERP has not confirmed everything you entered here. Stay for a moment so that it can be sent. If you leave, it is kept and sent when you open this screen again.</string>
+    <string name="page_waiting_sign_out">Something you entered in Custom orders or under Advanced has not been confirmed by the ERP yet. Open it once with internet, so that it is sent. Then you can log out.</string>
     <string name="page_show">Open it</string>
     <string name="page_stay">Stay</string>
     <string name="page_leave">Leave</string>

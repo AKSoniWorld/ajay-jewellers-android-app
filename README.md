@@ -54,6 +54,16 @@ Menu → **Dairy savings**, or a customer's account under Customers. The rules a
 - **New scheme** (+, owner and admin, needs internet): search the customer by name or mobile, or tap *Add new customer* (name, mobile, address, remarks; saved in the ERP at once). Then monthly amount, 6, 11 or 12 months, bonus and first day. If the answer of the ERP is lost, tap + again: it is never made twice.
 - Converting savings to gold and correcting a balance: menu → Advanced → Dairy with all options.
 
+## Custom orders
+Menu → **Custom orders**: jewellery that is made for one customer. It is the ERP's own page inside the app, for everybody who sells, and needs internet and an ERP with custom orders (it says so when the ERP is older).
+
+1. **New order**: the customer (search, or add with name, mobile and address), what is to be made, gold or silver, karat, estimated weight and cost, delivery date, remark, up to 8 photos of sample designs (camera or gallery) and the advance. The advance gets a receipt number and is in the day book at once.
+2. **Give to a karigar** (owner, admin): he gets a job in the ERP. *Give metal* writes down the gold or silver he takes. *Send the work to the karigar* shares a slip with the designs, without price and customer.
+3. **Ready: the piece is back** (owner, admin): the real weight and his labour. The metal leaves his account.
+4. **Make the bill**: the normal bill with the real weight, today's rate and the branch's standard making charge; the advance is taken off by itself. When it is finished, the order is closed and shows the bill's number.
+
+*Order slip for the customer* prints or shares a PDF. Orders that are due show under Reminders.
+
 ## Advanced: all other features of the ERP
 Menu → **Advanced** opens four groups, one at a time: *Sell and customers*, *Stock*, *Money and reports*, *Admin and settings*. Each row opens the ERP's own page inside the app (`ErpPageActivity`), so the rules are always the ERP's. Staff, owner and admin see the rows their role allows (`erp/ErpScreens.java`, which follows `lib/nav.ts` in the ERP).
 - These pages need internet. The app's own screens (Sell, Items, Bills, Customers, Dairy savings) stay as they are and also work without it.

@@ -270,6 +270,7 @@ public class Dashboard extends AppCompatActivity implements NavigationView.OnNav
         if (onAdvanced(id)) return true;
         if (id == R.id.nav_today_price) new RatesDialog(this).show();
         else if (id == R.id.nav_customer) show(new FragmentCustomer(), getString(R.string.nav_customer));
+        else if (id == R.id.nav_orders) ErpPageActivity.open(this, ErpScreens.ORDERS.path, ErpScreens.ORDERS.title);
         else if (id == R.id.nav_dairy) show(new FragmentDairy(), getString(R.string.nav_dairy));
         else if (id == R.id.nav_entry) show(new FragmentItem(), getString(R.string.nav_entry));
         else if (id == R.id.nav_category) show(new FragmentCategory(), getString(R.string.nav_category));

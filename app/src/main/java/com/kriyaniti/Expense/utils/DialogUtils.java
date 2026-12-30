@@ -1,5 +1,6 @@
 package com.kriyaniti.Expense.utils;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.view.Window;
@@ -19,6 +20,11 @@ public final class DialogUtils {
 
     public interface OnSingleChoiceSelected {
         void onSelected(int index, String value);
+    }
+
+    /** The screen was left while the ERP was still answering. Android ends the app when a window is opened on it then. */
+    public static boolean isGone(Context context) {
+        return context == null || context instanceof Activity && (((Activity) context).isFinishing() || ((Activity) context).isDestroyed());
     }
 
     public static Dialog createDialog(Context context, @LayoutRes int layoutResId) {
@@ -62,7 +68,7 @@ public final class DialogUtils {
                                          String message,
                                          @StringRes int positiveResId,
                                          @StringRes int negativeResId) {
-        if (context == null) {
+        if (isGone(context)) {
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(context);

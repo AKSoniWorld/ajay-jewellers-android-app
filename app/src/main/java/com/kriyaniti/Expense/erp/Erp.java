@@ -110,7 +110,7 @@ public class Erp {
     /** Blocking. Signs in and prepares the phone for this user. */
     public void signIn(String url, String mobile, String password) throws IOException, ErpException {
         String base = cleanUrl(url), oldBase = session.baseUrl(), oldUser = session.userId(), waitingUser = db.waitingUserId();
-        if (waitingUser == null && session.pagesWaiting() > 0) waitingUser = oldUser;             // entries made on the ERP's pages under Advanced
+        if (waitingUser == null && session.pagesWaiting() > 0) waitingUser = oldUser;             // entries made on the ERP's pages
         if (waitingUser != null && !base.equals(oldBase) && !oldBase.isEmpty())
             throw new ErpException(400, "Bills or instalments on this phone are still waiting for " + oldBase + ". Sign in there first.", null);
         session.setBaseUrl(base);
@@ -319,7 +319,7 @@ public class Erp {
         else b.append("Not synced yet");
         if (waiting > 0) b.append(" · ").append(waiting).append(" waiting to be sent");
         if (problems > 0) b.append(" · ").append(problems).append(problems == 1 ? " needs attention" : " need attention");
-        if (session.pagesWaiting() > 0) b.append(" · ").append(session.pagesWaiting()).append(" made under Advanced not confirmed yet, tap to send");
+        if (session.pagesWaiting() > 0) b.append(" · ").append(session.pagesWaiting()).append(session.pagesWaiting() == 1 ? " online entry" : " online entries").append(" not confirmed yet, tap to send");
         return b.toString();
     }
 

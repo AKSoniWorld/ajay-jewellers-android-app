@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.kriyaniti.Expense.R;
 import com.kriyaniti.Expense.erp.Erp;
+import com.kriyaniti.Expense.utils.Mobile;
 
 /** Signs in with the same mobile number and password as the ERP. The shop's own ERP address is built in and stays out of the way. */
 public class LoginActivity extends AppCompatActivity {
@@ -70,9 +71,9 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void signIn() {
-        final String m = mobile.getText().toString().trim(), p = password.getText().toString(), s = server.getText().toString();
-        if (!m.matches("[6-9]\\d{9}")) {
-            error.setText("Enter the 10-digit mobile number used in the ERP");
+        final String m = Mobile.clean(mobile.getText().toString()), p = password.getText().toString(), s = server.getText().toString();
+        if (!Mobile.ok(m)) {
+            error.setText(m.isEmpty() ? "Enter the mobile number used in the ERP" : Mobile.problem(m));
             return;
         }
         if (p.isEmpty()) {

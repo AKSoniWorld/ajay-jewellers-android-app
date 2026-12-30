@@ -29,6 +29,16 @@ public class ErpPagesTest {
     }
 
     @Test
+    public void customOrdersHaveTheirOwnRowAndNeedANewerErp() {
+        for (String role : new String[]{"ADMIN", "OWNER", "STAFF"}) {
+            assertTrue(ErpScreens.ORDERS.isFor(role));
+            for (int g = 0; g < ErpScreens.GROUPS.length; g++) assertFalse(paths(g, role).contains("/orders"));
+        }
+        assertEquals(2, ErpScreens.level("/orders"));
+        assertEquals(1, ErpScreens.level("/pos"));
+    }
+
+    @Test
     public void onlyTheErpItselfOpensInside() {
         String erp = "https://erp.ajayjewellers.in";
         assertTrue(ErpPages.isErp(erp, "https://erp.ajayjewellers.in/loans?x=1"));
